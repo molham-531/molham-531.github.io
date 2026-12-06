@@ -1,11 +1,11 @@
 (() => {
     const FIREBASE_CONFIG = {
-        apiKey: 'AIzaSyApPkvZBmE24_coF-OSn3l463X2MdJCXtc',
-        authDomain: 'molham-dashboard-sync.firebaseapp.com',
-        projectId: 'molham-dashboard-sync',
-        storageBucket: 'molham-dashboard-sync.firebasestorage.app',
-        messagingSenderId: '41203898641',
-        appId: '1:41203898641:web:527ba65d32364e5c9494b0'
+        apiKey: 'AIzaSyDt5jJXeSCPI8DQVd1Jr3bFvRu2O9YZ0rc',
+        authDomain: 'molham-531-study-rooms.firebaseapp.com',
+        projectId: 'molham-531-study-rooms',
+        storageBucket: 'molham-531-study-rooms.firebasestorage.app',
+        messagingSenderId: '169509452853',
+        appId: '1:169509452853:web:1c3629cb4774dbb594857c'
     };
     const STATE_KEYS = new Set([
         'userPoints', 'gradDate', 'userLang', 'userName', 'userMins', 'userRole', 'themeColor', 'colorScheme',

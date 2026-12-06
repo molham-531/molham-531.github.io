@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <meta charset="UTF-8">
     <script>
         try {
             document.documentElement.dataset.theme = localStorage.getItem('colorScheme') === 'light' ? 'light' : 'dark';
@@ -8,7 +9,7 @@
             document.documentElement.dataset.theme = 'dark';
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=112">
+    <link rel="stylesheet" href="style.css?v=113">
     <link rel="stylesheet" href="fonts.css?v=12">
     <link rel="icon" type="image/png" href="gnome-books.png">
     <link rel="apple-touch-icon" href="gnome-books.png">
@@ -16,23 +17,29 @@
     <link rel="canonical" href="https://molham-531.github.io/">
     <meta name="application-name" content="molham-531">
     <meta property="og:site_name" content="molham-531">
-    <meta property="og:title" content="molham-531">
+    <meta property="og:title" content="نظّم دراستك مع ملهم | مؤقت بومودورو وغرف مذاكرة جماعية">
+    <meta property="og:description" content="نظّم مهامك، ركّز بمؤقت بومودورو، وذاكر مع أصدقائك في غرف مذاكرة جماعية متزامنة. لوحة دراسة عربية تساعدك على متابعة إنجازك ومكافآتك.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://molham-531.github.io/">
     <meta property="og:image" content="https://molham-531.github.io/gnome-books.png">
-    <meta name="keywords" content="ملهم ممدوح, molham, molham-531, موقع ملهم">
-    <meta name="description" content="هذا الموقع جميل و مثالي للدراسة و العمل و جميع المهام موقع ملهم هو اداة تنظيم و ترتيب و زيادة الانتاجية مصمم من قبل ملهم.">
+    <meta property="og:image:alt" content="شعار لوحة ملهم لتنظيم الدراسة">
+    <meta property="og:locale" content="ar_AR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="نظّم دراستك مع ملهم | مؤقت بومودورو وغرف مذاكرة جماعية">
+    <meta name="twitter:description" content="إدارة مهام ومؤقت بومودورو وغرف مذاكرة جماعية لمذاكرة أكثر تركيزًا.">
+    <meta name="keywords" content="تنظيم الدراسة, مؤقت بومودورو, غرف مذاكرة جماعية, غرف مذاكرة, إدارة المهام الدراسية, ملهم">
+    <meta name="description" content="نظّم الدراسة والمهام مع ملهم، واستخدم مؤقت بومودورو لمتابعة تركيزك، أو انضم إلى غرف مذاكرة جماعية متزامنة مع أصدقائك.">
     <meta name="copyright" content="Copyright © 2026 Molham Mamdouh. Original website materials reserved.">
     <meta name="verifywebsiteownership" content="tgf8hWSVWpGMEXVmzfc2SXcru"/>
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>molham-531</title>
+    <title>تنظيم الدراسة ومؤقت بومودورو وغرف مذاكرة جماعية | ملهم</title>
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "WebSite",
-            "name": "molham-531",
-            "url": "https://molham-531.github.io/"
+            "name": "لوحة ملهم لتنظيم الدراسة",
+            "url": "https://molham-531.github.io/",
+            "description": "نظّم الدراسة والمهام بمؤقت بومودورو وغرف مذاكرة جماعية متزامنة."
         }
     </script>
     <meta name="theme-color" content="#11190f">
@@ -255,6 +262,14 @@
                     <small id="dailyStreakHint">ابدأ جلسة مذاكرة اليوم</small>
                 </div>
             </article>
+            <article class="daily-stat-card room-presence-card">
+                <span class="daily-stat-icon" aria-hidden="true">🟢</span>
+                <div class="daily-stat-copy">
+                    <span class="daily-stat-label" id="roomPresenceLabel">طلاب متصلون للمذاكرة</span>
+                    <strong id="roomPresenceCount" aria-live="polite">—</strong>
+                    <button type="button" class="room-open-button" id="roomOpenButton">غرف المذاكرة</button>
+                </div>
+            </article>
         </section>
 
         <div class="dashboard-grid">
@@ -406,6 +421,61 @@
         </div>
     </section>
 <video id="bgTrack" playsinline autoplay loop muted style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none;"></video>
-    <script defer src="script.js?v=144"></script>
+    <div class="study-room-overlay" id="studyRoomOverlay" hidden>
+        <section class="study-room-dialog" role="dialog" aria-modal="true" aria-labelledby="studyRoomDialogTitle">
+            <header class="study-room-header">
+                <div>
+                    <span class="section-kicker" id="studyRoomKicker">مذاكرة هادئة معًا</span>
+                    <h2 id="studyRoomDialogTitle">غرف المذاكرة الجماعية</h2>
+                </div>
+                <button type="button" class="study-room-close" id="studyRoomCloseButton" aria-label="إغلاق غرف المذاكرة">×</button>
+            </header>
+            <p class="study-room-status" id="studyRoomStatus" role="status" aria-live="polite"></p>
+            <div class="study-room-lobby" id="studyRoomLobby">
+                <p id="studyRoomIntro">ذاكروا معًا بمؤقت متزامن، وشجّعوا بعضكم بتفاعلات سريعة.</p>
+                <button type="button" class="study-room-primary" id="joinPublicRoomButton">دخول غرفة المذاكرة العامة · ٤٥/١٠</button>
+                <form class="study-room-join-form" id="joinPrivateRoomForm">
+                    <label for="studyRoomCodeInput" id="studyRoomCodeLabel">أدخل رمز غرفة خاصة</label>
+                    <div class="study-room-code-row">
+                        <input id="studyRoomCodeInput" type="text" inputmode="text" maxlength="6" autocomplete="off" dir="ltr" placeholder="ABC123" aria-describedby="studyRoomStatus">
+                        <button type="submit" id="joinPrivateRoomButton">انضمام</button>
+                    </div>
+                </form>
+                <button type="button" class="study-room-secondary" id="createPrivateRoomButton">إنشاء غرفة خاصة</button>
+                <p class="study-room-login-hint" id="studyRoomLoginHint" hidden>سجّل الدخول للمشاركة في غرف المذاكرة ومزامنة حضورك.</p>
+            </div>
+            <div class="study-room-active" id="studyRoomActive" hidden>
+                <div class="study-room-room-heading">
+                    <div>
+                        <h3 id="activeStudyRoomName"></h3>
+                        <p id="activeStudyRoomCode" dir="ltr"></p>
+                    </div>
+                    <button type="button" id="copyStudyRoomLinkButton" class="study-room-secondary" hidden>نسخ رابط الدعوة</button>
+                </div>
+                <div class="study-room-timer-panel">
+                    <span id="studyRoomPhaseLabel">جلسة تركيز</span>
+                    <strong id="studyRoomCountdown" aria-live="off">45:00</strong>
+                    <button type="button" class="study-room-primary" id="studyRoomTimerButton">بدء جلسة ٤٥ دقيقة</button>
+                </div>
+                <div class="study-room-participants-heading">
+                    <h3 id="studyRoomParticipantsTitle">المشاركون الآن</h3>
+                    <span id="studyRoomParticipantsCount">0</span>
+                </div>
+                <ul class="study-room-participants" id="studyRoomParticipants"></ul>
+                <div class="study-room-reactions">
+                    <span id="studyRoomCheerLabel">شجّعهم بهدوء</span>
+                    <div class="study-room-reaction-buttons" role="group" aria-label="تفاعلات التشجيع">
+                        <button type="button" data-room-reaction="👏" aria-label="تصفيق">👏</button>
+                        <button type="button" data-room-reaction="🔥" aria-label="حماس">🔥</button>
+                        <button type="button" data-room-reaction="💪" aria-label="قوة">💪</button>
+                    </div>
+                </div>
+                <div class="study-room-reaction-popups" id="studyRoomReactionPopups" aria-live="polite"></div>
+                <button type="button" class="study-room-leave-button" id="leaveStudyRoomButton">مغادرة الغرفة</button>
+            </div>
+        </section>
+    </div>
+    <script defer src="script.js?v=145"></script>
+    <script defer src="study-rooms.js?v=1"></script>
 </body>
 </html>

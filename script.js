@@ -33,12 +33,12 @@ let contentOverlayOpener = null;
 // Copy this object from Firebase Console > Project settings > Your apps > Web app.
 // Firebase config is public by design; the Firestore security rules protect each user's data.
 const FIREBASE_CONFIG = {
-    apiKey: 'AIzaSyApPkvZBmE24_coF-OSn3l463X2MdJCXtc',
-    authDomain: 'molham-dashboard-sync.firebaseapp.com',
-    projectId: 'molham-dashboard-sync',
-    storageBucket: 'molham-dashboard-sync.firebasestorage.app',
-    messagingSenderId: '41203898641',
-    appId: '1:41203898641:web:527ba65d32364e5c9494b0'
+    apiKey: 'AIzaSyDt5jJXeSCPI8DQVd1Jr3bFvRu2O9YZ0rc',
+    authDomain: 'molham-531-study-rooms.firebaseapp.com',
+    projectId: 'molham-531-study-rooms',
+    storageBucket: 'molham-531-study-rooms.firebasestorage.app',
+    messagingSenderId: '169509452853',
+    appId: '1:169509452853:web:1c3629cb4774dbb594857c'
 };
 const CLOUD_STATE_KEYS = [
     'userPoints', 'gradDate', 'userLang', 'userName', 'userMins', 'userRole', 'themeColor', 'colorScheme',
@@ -345,6 +345,28 @@ function showDashboardNotice(message) {
     clearTimeout(focusToastTimeout);
     focusToastTimeout = setTimeout(() => { toast.hidden = true; }, 5200);
 }
+
+window.MolhamStudyRoomRewards = {
+    award(sessionId) {
+        const safeSessionId = String(sessionId || '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 64);
+        if (!safeSessionId) return false;
+        const storageKey = 'molhamStudyRoomRewardedSessions';
+        let awarded = [];
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            if (Array.isArray(saved)) awarded = saved.filter(value => typeof value === 'string');
+        } catch (error) {
+            awarded = [];
+        }
+        if (awarded.includes(safeSessionId)) return false;
+        awarded.push(safeSessionId);
+        localStorage.setItem(storageKey, JSON.stringify(awarded.slice(-300)));
+        points += 10;
+        savePoints();
+        showDashboardNotice(currentLang === 'en' ? 'Room session complete! +10 points 🪙' : 'أكملت جلسة الغرفة! +١٠ نقاط 🪙');
+        return true;
+    }
+};
 
 function showFocusSessionSummary(seconds) {
     if (seconds < 1) return;
@@ -1966,6 +1988,7 @@ function applyLanguage(lang) {
     updateThemeToggleLabel();
     updateTaskDueDateDisplay();
     updateGraduationDateDisplay();
+    window.dispatchEvent(new CustomEvent('molham:dashboard-language-changed', { detail: { language: lang } }));
 }
 
 if(document.getElementById('langSelect')) {

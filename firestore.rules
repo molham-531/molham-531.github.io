@@ -2,6 +2,12 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedInAndEligible() {
+      return request.auth != null
+        && (request.auth.token.email_verified == true
+          || request.auth.token.firebase.sign_in_provider != 'password');
+    }
+
     match /users/{userId} {
       allow read, write: if request.auth != null
         && request.auth.uid == userId
@@ -15,6 +21,153 @@ service cloud.firestore {
         && sessionId == 'active'
         && (request.auth.token.email_verified == true
           || request.auth.token.firebase.sign_in_provider != 'password');
+    }
+
+    match /activeStudyPresence/{sessionId} {
+      allow read: if signedInAndEligible();
+      allow create: if signedInAndEligible()
+        && request.resource.data.keys().hasOnly(['uid', 'lastSeen'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.lastSeen is timestamp;
+      allow update: if signedInAndEligible()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'lastSeen'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.lastSeen is timestamp;
+      allow delete: if signedInAndEligible()
+        && (resource.data.uid == request.auth.uid
+          || (resource.data.lastSeen is timestamp
+            && resource.data.lastSeen < request.time - duration.value(2, 'm')));
+    }
+
+    match /studyRooms/{roomId} {
+      function canUseRoom() {
+        return signedInAndEligible();
+      }
+
+      allow read: if canUseRoom();
+      allow create: if canUseRoom()
+        && request.resource.data.keys().hasOnly([
+          'roomCode', 'roomType', 'ownerUid', 'timerPhase', 'timerStartedAt', 'timerEndsAt',
+          'timerSessionId', 'lastCompletedFocusSessionId', 'lastCompletedFocusStartedAt',
+          'lastCompletedAt', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.roomCode == roomId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.timerPhase == 'idle'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && ((roomId == 'PUBLIC' && request.resource.data.roomType == 'public')
+          || (roomId.matches('^[A-Z0-9]{6}$') && request.resource.data.roomType == 'private'));
+      allow update: if canUseRoom()
+        && request.resource.data.roomCode == resource.data.roomCode
+        && request.resource.data.roomType == resource.data.roomType
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'timerPhase', 'timerStartedAt', 'timerEndsAt', 'timerSessionId',
+          'lastCompletedFocusSessionId', 'lastCompletedFocusStartedAt', 'lastCompletedAt', 'updatedAt'
+        ])
+        && request.resource.data.timerPhase in ['idle', 'focus', 'break']
+        && (request.resource.data.timerStartedAt == null || request.resource.data.timerStartedAt is timestamp)
+        && (request.resource.data.timerEndsAt == null || request.resource.data.timerEndsAt is timestamp)
+        && request.resource.data.timerSessionId is string
+        && request.resource.data.lastCompletedFocusSessionId is string
+        && (request.resource.data.lastCompletedFocusStartedAt == null || request.resource.data.lastCompletedFocusStartedAt is timestamp)
+        && (request.resource.data.lastCompletedAt == null || request.resource.data.lastCompletedAt is timestamp)
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if canUseRoom()
+        && roomId != 'PUBLIC'
+        && resource.data.ownerUid == request.auth.uid;
+
+      match /participants/{sessionId} {
+        allow read: if signedInAndEligible();
+        allow create: if signedInAndEligible()
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'status', 'lastSeen', 'joinedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 28
+          && request.resource.data.status in ['idle', 'focus', 'break']
+          && request.resource.data.lastSeen is timestamp
+          && request.resource.data.joinedAt is timestamp;
+        allow update: if signedInAndEligible()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'status', 'lastSeen', 'joinedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 28
+          && request.resource.data.status in ['idle', 'focus', 'break']
+          && request.resource.data.lastSeen is timestamp
+          && request.resource.data.joinedAt is timestamp;
+        allow delete: if signedInAndEligible()
+          && (resource.data.uid == request.auth.uid
+            || (resource.data.lastSeen is timestamp
+              && resource.data.lastSeen < request.time - duration.value(2, 'm')));
+      }
+
+      match /members/{userId} {
+        allow read: if signedInAndEligible();
+        allow create: if signedInAndEligible()
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'joinedAt', 'lastSeen', 'active'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 28
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.lastSeen is timestamp
+          && request.resource.data.active == true;
+        allow update: if signedInAndEligible()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'joinedAt', 'lastSeen', 'active'])
+          && request.resource.data.uid == request.auth.uid
+          && (request.resource.data.joinedAt == resource.data.joinedAt
+            || request.resource.data.joinedAt == request.time)
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 28
+          && request.resource.data.lastSeen is timestamp
+          && request.resource.data.active is bool;
+        allow delete: if signedInAndEligible()
+          && (resource.data.uid == request.auth.uid
+            || (resource.data.lastSeen is timestamp
+              && resource.data.lastSeen < request.time - duration.value(2, 'm')));
+      }
+
+      match /rewards/{rewardId} {
+        allow get: if signedInAndEligible();
+        allow list: if false;
+        allow create: if signedInAndEligible()
+          && request.resource.data.keys().hasOnly(['uid', 'sessionId', 'presenceSessionId', 'points', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && rewardId == request.auth.uid + '_' + request.resource.data.sessionId
+          && request.resource.data.points == 10
+          && request.resource.data.sessionId is string
+          && request.resource.data.presenceSessionId is string
+          && request.resource.data.createdAt is timestamp
+          && get(/databases/$(database)/documents/studyRooms/$(roomId)).data.lastCompletedFocusSessionId == request.resource.data.sessionId
+          && get(/databases/$(database)/documents/studyRooms/$(roomId)).data.lastCompletedFocusStartedAt is timestamp
+          && exists(/databases/$(database)/documents/studyRooms/$(roomId)/members/$(request.resource.data.presenceSessionId))
+          && get(/databases/$(database)/documents/studyRooms/$(roomId)/members/$(request.resource.data.presenceSessionId)).data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/studyRooms/$(roomId)/members/$(request.resource.data.presenceSessionId)).data.joinedAt
+            <= get(/databases/$(database)/documents/studyRooms/$(roomId)).data.lastCompletedFocusStartedAt
+          && get(/databases/$(database)/documents/studyRooms/$(roomId)/members/$(request.resource.data.presenceSessionId)).data.lastSeen is timestamp
+          && get(/databases/$(database)/documents/studyRooms/$(roomId)/members/$(request.resource.data.presenceSessionId)).data.lastSeen
+            >= get(/databases/$(database)/documents/studyRooms/$(roomId)).data.lastCompletedAt - duration.value(75, 's');
+        allow update, delete: if false;
+      }
+
+      match /reactions/{reactionId} {
+        allow read: if signedInAndEligible();
+        allow create: if signedInAndEligible()
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'emoji', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 28
+          && request.resource.data.emoji in ['👏', '🔥', '💪']
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedInAndEligible()
+          && (resource.data.uid == request.auth.uid
+            || (resource.data.createdAt is timestamp
+              && resource.data.createdAt < request.time - duration.value(15, 's')));
+        allow update: if false;
+      }
     }
   }
 }
