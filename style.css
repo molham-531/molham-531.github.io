@@ -3374,6 +3374,7 @@ html[data-theme="light"] .study-room-profile-badge { color: #875700; }
 .study-room-overlay.is-personal-immersive .study-room-leave-button,
 .study-room-overlay.is-personal-immersive .study-room-profile-optin,
 .study-room-overlay.is-personal-immersive .study-room-profile-privacy { display: none !important; }
+.study-room-overlay.is-personal-immersive .study-room-timer-settings { display: none !important; }
 .study-room-overlay.is-personal-immersive .study-room-active {
     display: flex !important;
     flex: 1 1 auto;
@@ -3446,5 +3447,53 @@ html[data-theme="light"] .study-room-profile-badge { color: #875700; }
     .study-room-personal-panel { gap: 10px; }
     .study-room-room-actions { justify-content: flex-start; }
     .study-room-personal-ring { width: min(76vw, 52vh, 430px); }
+}
+
+/* Private room names and per-student timer lengths */
+.study-room-create-form { display: grid; grid-column: 2; align-content: center; gap: 7px; min-width: 0; }
+.study-room-create-form > label, .study-room-rename-form > label { color: var(--text-muted); font-size: 10px; font-weight: 800; }
+.study-room-create-form > input, .study-room-rename-form input, .study-room-timer-settings input {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 12px !important;
+    background: color-mix(in srgb, var(--bg-gradient-core) 68%, transparent) !important;
+    color: var(--text-main) !important;
+    font: 600 12px/1.4 'Cairo', sans-serif;
+}
+.study-room-create-form > input:focus, .study-room-rename-form input:focus, .study-room-timer-settings input:focus {
+    outline: 0;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 17%, transparent);
+}
+.study-room-create-card { min-height: 66px; }
+.study-room-rename-form { display: grid; gap: 5px; width: min(100%, 340px); margin-top: 9px; }
+.study-room-rename-form > div { display: flex; gap: 6px; }
+.study-room-rename-form input { flex: 1; min-height: 35px; }
+.study-room-rename-form button, .study-room-timer-settings button {
+    min-width: 0 !important;
+    min-height: 35px;
+    padding: 5px 10px !important;
+    border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--glass-border)) !important;
+    border-radius: 11px !important;
+    background: color-mix(in srgb, var(--primary) 14%, var(--glass-bg)) !important;
+    color: var(--text-main) !important;
+    font-size: 10px;
+    font-weight: 800;
+}
+.study-room-timer-settings { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 8px; width: min(100%, 600px); padding: 11px; border: 1px solid var(--glass-border-light); border-radius: 15px; background: color-mix(in srgb, var(--glass-bg) 70%, transparent); }
+.study-room-timer-settings > strong { flex: 0 0 100%; color: var(--text-muted); font-size: 10px; text-align: center; }
+.study-room-timer-settings label { display: grid; gap: 4px; color: var(--text-muted); font-size: 9px; font-weight: 700; }
+.study-room-timer-settings input { width: 96px; min-height: 35px; text-align: center; font-variant-numeric: tabular-nums; }
+.study-room-timer-settings button { min-height: 35px; }
+.study-room-participant.is-offline { opacity: .58; }
+.study-room-participant.is-offline .study-room-participant-status { color: var(--text-darker); }
+@media (max-width: 640px) {
+    .study-room-create-form { grid-column: auto; }
+    .study-room-timer-settings { justify-content: stretch; }
+    .study-room-timer-settings label { flex: 1 1 95px; }
+    .study-room-timer-settings input { width: 100%; }
+    .study-room-timer-settings button { flex: 1 1 100%; }
 }
 

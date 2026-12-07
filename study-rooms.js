@@ -1,10 +1,9 @@
 (() => {
     const PUBLIC_ROOM_ID = 'PUBLIC';
     const FOCUS_SECONDS = 45 * 60;
-    const BREAK_SECONDS = 10 * 60;
     const MAX_TIMER_MINUTES = 180;
-    const PRESENCE_HEARTBEAT_MS = 25_000;
-    const ACTIVE_WINDOW_MS = 3 * 60_000;
+    const PRESENCE_HEARTBEAT_MS = 45_000;
+    const ACTIVE_WINDOW_MS = 5 * 60_000;
     const OFFLINE_RECORD_RETENTION_MS = 24 * 60 * 60_000;
     const REACTION_VISIBLE_MS = 8_000;
     const ALLOWED_REACTIONS = new Set(['👏', '🔥', '💪']);
@@ -35,8 +34,8 @@
 
     const copy = {
         ar: {
-            presenceLabel: 'طلاب متصلون للمذاكرة', roomButton: 'غرف المذاكرة', kicker: 'مذاكرة هادئة معًا',
-            title: 'غرف المذاكرة الجماعية', intro: 'ذاكروا معًا، ولكل شخص مؤقته الخاص. شجّعوا بعضكم بتفاعلات سريعة.',
+            presenceLabel: 'طلاب متصلون بالموقع', roomButton: 'غرف المذاكرة', kicker: 'مذاكرة هادئة معًا',
+            title: 'غرف المذاكرة الجماعية', intro: 'ذاكروا معًا ولكل شخص مؤقته الخاص؛ عدد الغرفة يشمل من انضموا إليها فقط.',
             publicJoin: 'دخول غرفة المذاكرة العامة · مؤقت شخصي ٤٥/١٠', codeLabel: 'أدخل رمز غرفة خاصة', join: 'انضمام',
             create: 'إنشاء غرفة خاصة', roomNameLabel: 'اسم الغرفة الخاصة', roomNamePlaceholder: 'مثال: مذاكرة الأحياء',
             roomNameFallback: 'غرفة خاصة', renameLabel: 'اسم الغرفة', renameSave: 'حفظ الاسم',
@@ -45,7 +44,7 @@
             timerSettingsSave: 'تطبيق المدد', timerSettingsUpdated: 'تم حفظ مدد مؤقتك الشخصي.',
             timerRangeError: 'اختر مدة من دقيقة إلى ١٨٠ دقيقة.', disconnected: 'غير متصل',
             loginHint: 'سجّل الدخول للمشاركة في غرف المذاكرة ومزامنة حضورك.',
-            publicCardTitle: 'غرفة المذاكرة العامة', publicCardMeta: 'ذاكر مع الآخرين وشغّل مؤقتك الشخصي ٤٥/١٠',
+            publicCardTitle: 'غرفة المذاكرة العامة', publicCardMeta: 'ذاكر مع الآخرين واضبط مدة مؤقتك الشخصي كما تحب',
             createCardTitle: 'أنشئ غرفة لأصدقائك', createCardMeta: 'رمز خاص ورابط دعوة قابل للمشاركة',
             publicRoom: 'غرفة المذاكرة العامة', privateRoom: 'غرفة خاصة', copyLink: 'نسخ رابط الدعوة',
             live: 'غرفة مباشرة', immersive: 'ملء الشاشة', exitImmersive: 'إنهاء ملء الشاشة',
@@ -67,6 +66,8 @@
             profileClose: 'إغلاق الملف الشخصي', peopleEyebrow: 'نذاكر معًا',
             cheerEyebrow: 'تواصل بلا تشتيت', shareWhatsApp: 'واتساب', inviteShareText: 'انضم إليّ في غرفة المذاكرة الخاصة برمز',
             participants: 'المشاركون الآن',
+            loadingParticipants: 'جارٍ تحديث الحضور…',
+            noOnlineParticipants: 'الغرفة هادئة الآن؛ لا يوجد مشاركون متصلون حاليًا.',
             cheer: 'شجّعهم بهدوء', leave: 'مغادرة الغرفة', close: 'إغلاق غرف المذاكرة',
             statusOnline: count => `${count} متصلون الآن`, loginRequired: 'سجّل الدخول أولًا لاستخدام غرف المذاكرة.',
             loading: 'جارٍ الاتصال بغرفة المذاكرة…', joined: 'أنت الآن في الغرفة. ابدأ مؤقتك الشخصي عندما تكون مستعدًا.',
@@ -82,8 +83,8 @@
             reactionNames: { '👏': 'أحسنت', '🔥': 'حماس', '💪': 'قوة' }
         },
         en: {
-            presenceLabel: 'Students here to study', roomButton: 'Study rooms', kicker: 'Quiet study together',
-            title: 'Collaborative study rooms', intro: 'Study together with an individual timer for each person and quick reactions.',
+            presenceLabel: 'Students online on this site', roomButton: 'Study rooms', kicker: 'Quiet study together',
+            title: 'Collaborative study rooms', intro: 'Study together with individual timers; the room count includes people who joined that room.',
             publicJoin: 'Join the public room · personal 45/10 timer', codeLabel: 'Enter a private room code', join: 'Join',
             create: 'Create a private room', roomNameLabel: 'Private room name', roomNamePlaceholder: 'Example: Biology study',
             roomNameFallback: 'Private room', renameLabel: 'Room name', renameSave: 'Save name',
@@ -92,7 +93,7 @@
             timerSettingsSave: 'Apply lengths', timerSettingsUpdated: 'Your personal timer lengths were saved.',
             timerRangeError: 'Choose a length from 1 to 180 minutes.', disconnected: 'Offline',
             loginHint: 'Sign in to join study rooms and sync your presence.',
-            publicCardTitle: 'Public study hall', publicCardMeta: 'Study together with your own 45/10 timer',
+            publicCardTitle: 'Public study hall', publicCardMeta: 'Study together and set your own personal timer lengths',
             createCardTitle: 'Make a room for friends', createCardMeta: 'A private code and a shareable invite link',
             publicRoom: 'Public study hall', privateRoom: 'Private room', copyLink: 'Copy invite link',
             live: 'Live study room', immersive: 'Full screen', exitImmersive: 'Exit full screen',
@@ -114,6 +115,8 @@
             profileClose: 'Close profile', peopleEyebrow: 'Studying together',
             cheerEyebrow: 'Quiet encouragement', shareWhatsApp: 'WhatsApp', inviteShareText: 'Join my private study room with code',
             participants: 'Here now',
+            loadingParticipants: 'Updating room presence…',
+            noOnlineParticipants: 'The room is quiet right now; no one is currently connected.',
             cheer: 'Send a quiet cheer', leave: 'Leave room', close: 'Close study rooms',
             statusOnline: count => `${count} online now`, loginRequired: 'Sign in to use study rooms.',
             loading: 'Connecting to the study room…', joined: 'You joined the room. Start your personal timer when ready.',
@@ -151,8 +154,15 @@
     let roomClock = null;
     let latestPresenceDocs = [];
     let latestMemberDocs = [];
+    let latestRoomMemberDocs = [];
+    let participantStatusNodes = new Map();
+    let participantSnapshotLoaded = false;
+    let memberSnapshotLoaded = false;
+    let participantSnapshotError = false;
+    let memberSnapshotError = false;
     let latestReactionDocs = [];
     let lastReactionCleanupAt = 0;
+    let lastRoomCleanupAt = 0;
     let personalTimerPhase = 'idle';
     let personalTimerPaused = false;
     let personalTimerRemainingSeconds = FOCUS_SECONDS;
@@ -295,6 +305,36 @@
         return `studyRoomShareAchievements:${user?.uid || 'guest'}:${roomCode || 'none'}`;
     }
 
+    function personalTimerSettingsKey() {
+        return `studyRoomTimerSettings:${user?.uid || 'guest'}`;
+    }
+
+    function clampTimerMinutes(value, fallback) {
+        const minutes = Number(value);
+        return Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_TIMER_MINUTES ? minutes : fallback;
+    }
+
+    function loadPersonalTimerSettings() {
+        let settings = {};
+        try {
+            settings = JSON.parse(localStorage.getItem(personalTimerSettingsKey()) || '{}');
+        } catch (error) {
+            settings = {};
+        }
+        personalFocusMinutes = clampTimerMinutes(settings.focus, 45);
+        personalBreakMinutes = clampTimerMinutes(settings.break, 10);
+        el.studyRoomFocusMinutes.value = String(personalFocusMinutes);
+        el.studyRoomBreakMinutes.value = String(personalBreakMinutes);
+    }
+
+    function focusDurationSeconds() {
+        return personalFocusMinutes * 60;
+    }
+
+    function breakDurationSeconds() {
+        return personalBreakMinutes * 60;
+    }
+
     function personalStatus(phase = personalTimerPhase, paused = personalTimerPaused) {
         if (paused && phase !== 'idle') return 'paused';
         return ['focus', 'break'].includes(phase) ? phase : 'idle';
@@ -346,6 +386,14 @@
         el.joinPrivateRoomButton.textContent = t('join');
         el.createRoomCardTitle.textContent = t('createCardTitle');
         el.createRoomCardMeta.textContent = t('createCardMeta');
+        el.studyRoomNameLabel.textContent = t('roomNameLabel');
+        el.studyRoomNameInput.placeholder = t('roomNamePlaceholder');
+        el.studyRoomRenameLabel.textContent = t('renameLabel');
+        el.studyRoomRenameButton.textContent = t('renameSave');
+        el.studyRoomTimerSettingsTitle.textContent = t('timerSettings');
+        el.studyRoomFocusMinutesLabel.textContent = t('focusMinutes');
+        el.studyRoomBreakMinutesLabel.textContent = t('breakMinutes');
+        el.studyRoomTimerSettingsSave.textContent = t('timerSettingsSave');
         el.studyRoomLoginHint.textContent = t('loginHint');
         el.copyStudyRoomLinkButton.textContent = t('copyLink');
         el.shareStudyRoomButton.textContent = t('shareWhatsApp');
@@ -375,11 +423,16 @@
         });
         renderPresenceCount();
         renderPersonalTimer();
+        renderMembers();
     }
 
     function openDialog() {
         el.studyRoomOverlay.hidden = false;
         document.body.classList.add('study-room-open');
+        if (roomCode && roomData) {
+            setActiveView();
+            if (['focus', 'break'].includes(personalTimerPhase)) enterImmersive(false);
+        } else setLobbyView();
         if (!user) {
             el.studyRoomLoginHint.hidden = false;
             setStatus(t('loginRequired'));
@@ -388,9 +441,9 @@
     }
 
     function closeDialog() {
+        exitImmersive();
         el.studyRoomOverlay.hidden = true;
         document.body.classList.remove('study-room-open');
-        if (roomCode) leaveRoom(false);
     }
 
     function setLobbyView() {
@@ -478,12 +531,13 @@
         renderPresenceCount();
     }
 
-    function roomDocument(code, ownerUid = user?.uid) {
+    function roomDocument(code, ownerUid = user?.uid, roomName = '') {
         const now = firebase.firestore.Timestamp.now();
         return {
             roomCode: code,
             roomType: code === PUBLIC_ROOM_ID ? 'public' : 'private',
             ownerUid: ownerUid || '',
+            roomName: code === PUBLIC_ROOM_ID ? '' : String(roomName || '').trim().slice(0, 40),
             timerPhase: 'idle',
             timerPaused: false,
             timerRemainingSeconds: FOCUS_SECONDS,
@@ -516,8 +570,14 @@
         return code;
     }
 
-    async function createPrivateRoom() {
+    async function createPrivateRoom(event) {
+        event.preventDefault();
         if (!user) return setStatus(t('loginRequired'), true);
+        const roomName = String(el.studyRoomNameInput.value || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40);
+        if (!roomName) {
+            el.studyRoomNameInput.focus();
+            return setStatus(t('roomNameRequired'), true);
+        }
         el.createPrivateRoomButton.disabled = true;
         setStatus(t('loading'));
         try {
@@ -528,12 +588,13 @@
                 const created = await db.runTransaction(async transaction => {
                     const snapshot = await transaction.get(candidate);
                     if (snapshot.exists) return false;
-                    transaction.set(candidate, roomDocument(code, user.uid));
+                    transaction.set(candidate, roomDocument(code, user.uid, roomName));
                     return true;
                 });
                 if (created) createdRef = candidate;
             }
             if (!createdRef) throw new Error('Could not allocate room code');
+            el.studyRoomNameInput.value = '';
             await enterRoom(createdRef.id);
         } catch (error) {
             console.warn('Study room creation error:', error);
@@ -567,7 +628,14 @@
 
     async function enterRoom(code) {
         if (!user) return setStatus(t('loginRequired'), true);
+        if (roomCode === code && ownParticipantRef) {
+            setActiveView();
+            setStatus(t('joined'));
+            return;
+        }
         setStatus(t('loading'));
+        let joinStage = 'room lookup';
+        let resumedExistingParticipant = false;
         try {
             const ref = db.collection('studyRooms').doc(code);
             const snapshot = await ref.get();
@@ -580,17 +648,14 @@
             roomCode = code;
             roomRef = ref;
             roomData = data;
-            const participantId = createId();
+            const rememberedId = sessionStorage.getItem('studyRoomParticipantId') || '';
+            let participantId = sessionStorage.getItem('studyRoomActiveCode') === code
+                && /^[A-Za-z0-9-]{1,64}$/.test(rememberedId) ? rememberedId : createId();
             ownParticipantRef = ref.collection('participants').doc(participantId);
-            const memberRef = ref.collection('members').doc(participantId);
+            let memberRef = ref.collection('members').doc(participantId);
             const now = firebase.firestore.Timestamp.now();
             participantJoinedAt = now;
-            personalTimerPhase = 'idle';
-            personalTimerPaused = false;
-            personalTimerRemainingSeconds = FOCUS_SECONDS;
-            personalTimerStartedAt = null;
-            personalTimerEndsAt = null;
-            personalTimerSessionId = '';
+            loadPersonalTimerSettings();
             personalTimerAdvancing = false;
             personalTimerMonotonicEnd = null;
             personalTimerNeedsClockRepair = false;
@@ -599,32 +664,78 @@
             lastRenderedPersonalPhase = 'idle';
             el.studyRoomShareAchievements.checked = shareAchievements;
             ownMemberRef = memberRef;
+            joinStage = 'room access';
             await ref.collection('roomAccess').doc(user.uid).set({
                 uid: user.uid,
                 joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
                 lastSeen: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            await memberRef.set({
+            joinStage = 'personal timer record';
+            const existingParticipant = await ownParticipantRef.get();
+            if (existingParticipant.exists && existingParticipant.data().uid === user.uid) {
+                const saved = existingParticipant.data();
+                resumedExistingParticipant = true;
+                participantJoinedAt = saved.joinedAt || now;
+                applyOwnParticipantState(saved);
+                shareAchievements = saved.shareAchievements === true;
+            } else {
+                if (existingParticipant.exists) {
+                    participantId = createId();
+                    ownParticipantRef = ref.collection('participants').doc(participantId);
+                    memberRef = ref.collection('members').doc(participantId);
+                    ownMemberRef = memberRef;
+                }
+                personalTimerPhase = 'idle';
+                personalTimerPaused = false;
+                personalTimerRemainingSeconds = focusDurationSeconds();
+                personalCurrentDurationSeconds = focusDurationSeconds();
+                personalTimerStartedAt = null;
+                personalTimerEndsAt = null;
+                personalTimerSessionId = '';
+                personalCompletedFocusCount = 0;
+            }
+            joinStage = 'room presence';
+            const existingMember = await memberRef.get();
+            const memberPresence = {
                 uid: user.uid,
                 displayName: safeNickname(),
-                joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                status: personalStatus(),
                 lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
                 active: true
-            });
+            };
+            if (!existingMember.exists) memberPresence.joinedAt = firebase.firestore.FieldValue.serverTimestamp();
+            await memberRef.set(memberPresence, { merge: true });
             await writeParticipant();
+            joinStage = 'room listeners';
             startRoomListeners();
+            sessionStorage.setItem('studyRoomActiveCode', code);
+            sessionStorage.setItem('studyRoomParticipantId', participantId);
             setActiveView();
             setStatus(t('joined'));
             renderPersonalTimer();
             syncRoomClock();
         } catch (error) {
-            console.warn('Study room join error:', error);
+            console.warn(`Study room join failed during ${joinStage}:`, error?.code || error, error);
+            clearRoomListeners();
+            if (resumedExistingParticipant && ownMemberRef) {
+                ownMemberRef.set({ active: false, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+            } else if (['personal timer record', 'room listeners'].includes(joinStage)) {
+                ownParticipantRef?.delete().catch(() => {});
+                ownMemberRef?.delete().catch(() => {});
+            }
             roomCode = '';
             roomRef = null;
             ownParticipantRef = null;
             ownMemberRef = null;
             setLobbyView();
-            setStatus(error?.code === 'permission-denied' ? t('roomError') : t('roomError'), true);
+            const stageLabel = {
+                'room lookup': language === 'ar' ? 'قراءة بيانات الغرفة' : 'reading room details',
+                'room access': language === 'ar' ? 'تسجيل صلاحية الدخول' : 'saving room access',
+                'room presence': language === 'ar' ? 'تسجيل الحضور' : 'saving room presence',
+                'personal timer record': language === 'ar' ? 'حفظ المؤقت الشخصي' : 'saving your timer',
+                'room listeners': language === 'ar' ? 'تحميل قائمة الحضور' : 'loading room presence'
+            }[joinStage] || joinStage;
+            setStatus(`${t('roomError')} · ${stageLabel}${error?.code ? ` · ${error.code}` : ''}`, true);
         }
     }
 
@@ -641,6 +752,9 @@
             personalPhase: personalTimerPhase,
             personalPaused: personalTimerPaused,
             personalRemainingSeconds: Math.max(0, Math.floor(personalTimerRemainingSeconds)),
+            personalDurationSeconds: personalCurrentDurationSeconds,
+            personalFocusMinutes,
+            personalBreakMinutes,
             personalStartedAt: personalTimerStartedAt,
             personalEndsAt: personalTimerEndsAt,
             personalSessionId: personalTimerSessionId,
@@ -655,16 +769,31 @@
         const memberRef = ownMemberRef;
         return Promise.all([
             ownParticipantRef.set({ ...payload, joinedAt: participantJoinedAt || now }, { merge: true }),
-            memberRef.set({ uid: user.uid, displayName: safeNickname(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true })
+            memberRef.set({ uid: user.uid, displayName: safeNickname(), status: personalStatus(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true })
         ]);
+    }
+
+    function updateRoomPresence() {
+        if (!ownMemberRef || !user) return Promise.resolve();
+        return ownMemberRef.set({
+            uid: user.uid,
+            displayName: safeNickname(),
+            status: personalStatus(),
+            lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+            active: true
+        }, { merge: true });
     }
 
     function startRoomListeners() {
         clearRoomListeners();
+        lastRoomCleanupAt = 0;
+        participantSnapshotLoaded = false;
+        memberSnapshotLoaded = false;
+        participantSnapshotError = false;
+        memberSnapshotError = false;
         roomUnsubscribe = roomRef.onSnapshot(snapshot => {
             if (!snapshot.exists) {
                 setStatus(t('roomMissing'), true);
-                leaveRoom(false);
                 return;
             }
             roomData = snapshot.data();
@@ -675,24 +804,63 @@
             setStatus(t('roomError'), true);
         });
         membersUnsubscribe = roomRef.collection('participants').onSnapshot(snapshot => {
+            const previousById = new Map(latestMemberDocs.map(item => [item.id, item.data]));
+            const changedDocs = snapshot.docChanges();
+            participantSnapshotLoaded = true;
             latestMemberDocs = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }));
             const ownMember = latestMemberDocs.find(item => item.id === ownParticipantRef?.id);
             if (ownMember) applyOwnParticipantState(ownMember.data);
+            const requiresFullRender = changedDocs.some(change => {
+                const previous = previousById.get(change.doc.id);
+                if (change.type !== 'modified' || !previous) return true;
+                const next = change.doc.data();
+                return previous.uid !== next.uid || previous.displayName !== next.displayName
+                    || previous.shareAchievements !== next.shareAchievements;
+            });
+            if (requiresFullRender) renderMembers();
+            else changedDocs.forEach(change => {
+                const participant = change.doc.data();
+                const roomMember = latestRoomMemberDocs.find(item => item.id === change.doc.id)?.data || {};
+                const merged = { ...roomMember, ...participant, active: roomMember.active !== false };
+                if (toMillis(roomMember.lastSeen) > toMillis(participant.lastSeen)) merged.lastSeen = roomMember.lastSeen;
+                refreshParticipantStatusNode(change.doc.id, merged);
+            });
+            cleanupStaleRoomRecords();
+        }, error => {
+            participantSnapshotLoaded = true;
+            participantSnapshotError = true;
+            console.warn('Study room participants listener error:', error);
             renderMembers();
-            const staleBefore = roomNowMs() - 2 * 60_000;
-            latestMemberDocs.forEach(item => {
-                if (toMillis(item.data.lastSeen) < staleBefore) {
-                    roomRef.collection('participants').doc(item.id).delete().catch(() => {});
-                    roomRef.collection('members').doc(item.id).delete().catch(() => {});
-                }
-            });
-        }, error => console.warn('Study room participants listener error:', error));
+            setStatus(t('roomError'), true);
+        });
         memberCleanupUnsubscribe = roomRef.collection('members').onSnapshot(snapshot => {
-            const staleBefore = roomNowMs() - 2 * 60_000;
-            snapshot.docs.forEach(doc => {
-                if (toMillis(doc.data().lastSeen) < staleBefore) doc.ref.delete().catch(() => {});
+            const previousById = new Map(latestRoomMemberDocs.map(item => [item.id, item.data]));
+            const changedDocs = snapshot.docChanges();
+            memberSnapshotLoaded = true;
+            latestRoomMemberDocs = snapshot.docs.map(doc => ({ id: doc.id, ref: doc.ref, data: doc.data() }));
+            const requiresFullRender = changedDocs.some(change => {
+                const previous = previousById.get(change.doc.id);
+                if (change.type !== 'modified' || !previous) return true;
+                const next = change.doc.data();
+                return previous.uid !== next.uid || previous.displayName !== next.displayName
+                    || previous.status !== next.status || previous.active !== next.active;
             });
-        }, error => console.warn('Study room member cleanup listener error:', error));
+            if (requiresFullRender) renderMembers();
+            else changedDocs.forEach(change => {
+                const participant = latestMemberDocs.find(item => item.id === change.doc.id)?.data || {};
+                const roomMember = change.doc.data();
+                const merged = { ...roomMember, ...participant, active: roomMember.active !== false };
+                if (toMillis(roomMember.lastSeen) > toMillis(participant.lastSeen)) merged.lastSeen = roomMember.lastSeen;
+                refreshParticipantStatusNode(change.doc.id, merged);
+            });
+            cleanupStaleRoomRecords();
+        }, error => {
+            memberSnapshotLoaded = true;
+            memberSnapshotError = true;
+            console.warn('Study room member cleanup listener error:', error);
+            renderMembers();
+            setStatus(t('roomError'), true);
+        });
         reactionsUnsubscribe = roomRef.collection('reactions').onSnapshot(snapshot => {
             latestReactionDocs = snapshot.docs.map(doc => ({ id: doc.id, ref: doc.ref, data: doc.data() }));
             renderReactions();
@@ -702,10 +870,11 @@
             });
         }, error => console.warn('Study room reactions listener error:', error));
         participantHeartbeat = window.setInterval(() => {
-            writeParticipant().catch(error => console.warn('Study room participant heartbeat error:', error));
+            updateRoomPresence().catch(error => console.warn('Study room presence heartbeat error:', error));
         }, PRESENCE_HEARTBEAT_MS);
         roomClock = window.setInterval(() => {
             renderPersonalTimer();
+            renderParticipantStatuses();
             renderReactions();
             if (Date.now() - lastReactionCleanupAt > 10_000) {
                 lastReactionCleanupAt = Date.now();
@@ -715,6 +884,22 @@
             }
             if (['focus', 'break'].includes(personalTimerPhase) && !personalTimerPaused) advancePersonalTimer();
         }, 1000);
+    }
+
+    function cleanupStaleRoomRecords() {
+        const now = roomNowMs();
+        if (!roomRef || now - lastRoomCleanupAt < 60_000) return;
+        lastRoomCleanupAt = now;
+        const staleBefore = now - OFFLINE_RECORD_RETENTION_MS;
+        latestMemberDocs.forEach(item => {
+            if (item.data.uid === user?.uid || toMillis(item.data.lastSeen) >= staleBefore) return;
+            roomRef.collection('participants').doc(item.id).delete().catch(() => {});
+            roomRef.collection('members').doc(item.id).delete().catch(() => {});
+        });
+        latestRoomMemberDocs.forEach(item => {
+            if (item.data.uid === user?.uid || toMillis(item.data.lastSeen) >= staleBefore) return;
+            item.ref.delete().catch(() => {});
+        });
     }
 
     function clearRoomListeners() {
@@ -727,14 +912,28 @@
         roomUnsubscribe = membersUnsubscribe = memberCleanupUnsubscribe = reactionsUnsubscribe = null;
         participantHeartbeat = roomClock = null;
         latestMemberDocs = [];
+        latestRoomMemberDocs = [];
+        participantStatusNodes = new Map();
+        participantSnapshotLoaded = false;
+        memberSnapshotLoaded = false;
+        participantSnapshotError = false;
+        memberSnapshotError = false;
         latestReactionDocs = [];
     }
 
     function leaveRoom(updateStatus = true) {
+        const leavingCode = roomCode;
         clearRoomListeners();
         if (ownParticipantRef) ownParticipantRef.delete().catch(error => console.warn('Study room leave cleanup error:', error));
-        if (ownMemberRef && user) {
-            ownMemberRef.set({ active: false, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+        if (ownMemberRef) ownMemberRef.delete().catch(error => console.warn('Study room member leave cleanup error:', error));
+        sessionStorage.removeItem('studyRoomActiveCode');
+        sessionStorage.removeItem('studyRoomParticipantId');
+        if (updateStatus && leavingCode) {
+            const url = new URL(window.location.href);
+            if (url.searchParams.get('room')?.toUpperCase() === leavingCode) {
+                url.searchParams.delete('room');
+                window.history.replaceState({}, '', url);
+            }
         }
         ownParticipantRef = null;
         ownMemberRef = null;
@@ -744,7 +943,8 @@
         participantJoinedAt = null;
         personalTimerPhase = 'idle';
         personalTimerPaused = false;
-        personalTimerRemainingSeconds = FOCUS_SECONDS;
+        personalTimerRemainingSeconds = focusDurationSeconds();
+        personalCurrentDurationSeconds = focusDurationSeconds();
         personalTimerStartedAt = null;
         personalTimerEndsAt = null;
         personalTimerSessionId = '';
@@ -764,28 +964,106 @@
     function renderRoom() {
         if (!roomCode || !roomData || !el.studyRoomActive || el.studyRoomActive.hidden) return;
         const isPublic = roomCode === PUBLIC_ROOM_ID;
-        el.activeStudyRoomName.textContent = isPublic ? t('publicRoom') : `${t('privateRoom')} ${roomCode}`;
+        const displayName = isPublic ? t('publicRoom') : (roomData.roomName || t('roomNameFallback'));
+        el.activeStudyRoomName.textContent = displayName;
         el.activeStudyRoomCode.textContent = isPublic ? '' : roomCode;
+        el.studyRoomRenameForm.hidden = isPublic || roomData.ownerUid !== user?.uid;
+        if (document.activeElement !== el.studyRoomRenameInput) el.studyRoomRenameInput.value = roomData.roomName || '';
         renderPersonalTimer();
         renderMembers();
     }
 
+    function renderParticipantStatus(status, now = roomNowMs()) {
+        const lastSeen = Number(status.dataset.lastSeen) || 0;
+        const isOnline = status.dataset.active === 'true' && lastSeen >= now - ACTIVE_WINDOW_MS;
+        const row = status.closest('.study-room-participant');
+        row?.classList.toggle('is-offline', !isOnline);
+        if (!isOnline) {
+            status.textContent = t('disconnected');
+            return;
+        }
+        const phase = status.dataset.phase || 'idle';
+        const label = phase === 'focus' ? t('focusStatus') : phase === 'break' ? t('breakStatus') : phase === 'paused' ? t('pausedStatus') : t('idleStatus');
+        const endsAt = Number(status.dataset.endsAt) || 0;
+        const remaining = Math.max(0, phase === 'paused'
+            ? Number(status.dataset.remaining) || 0
+            : (['focus', 'break'].includes(phase) && endsAt ? Math.ceil((endsAt - now) / 1000) : 0));
+        status.textContent = ['focus', 'break', 'paused'].includes(phase)
+            ? `${label} · ${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`
+            : label;
+    }
+
+    function refreshParticipantStatusNode(sessionId, member) {
+        const status = participantStatusNodes.get(sessionId);
+        if (!status) return;
+        status.dataset.phase = member.status || 'idle';
+        status.dataset.active = member.active === false ? 'false' : 'true';
+        status.dataset.lastSeen = String(toMillis(member.lastSeen));
+        status.dataset.endsAt = String(toMillis(member.personalEndsAt));
+        status.dataset.remaining = String(Number(member.personalRemainingSeconds) || 0);
+        renderParticipantStatus(status);
+    }
+
+    function renderParticipantStatuses() {
+        const now = roomNowMs();
+        el.studyRoomParticipants.querySelectorAll('.study-room-participant-status').forEach(status => renderParticipantStatus(status, now));
+    }
+
     function renderMembers() {
         if (!el.studyRoomParticipants) return;
+        if (roomCode && (!participantSnapshotLoaded || !memberSnapshotLoaded)) {
+            el.studyRoomParticipantsCount.textContent = '…';
+            el.studyRoomParticipants.replaceChildren();
+            const loading = document.createElement('li');
+            loading.className = 'study-room-empty';
+            loading.textContent = t('loadingParticipants');
+            el.studyRoomParticipants.append(loading);
+            return;
+        }
+        if (roomCode && participantSnapshotError && memberSnapshotError) {
+            el.studyRoomParticipantsCount.textContent = '—';
+            el.studyRoomParticipants.replaceChildren();
+            const error = document.createElement('li');
+            error.className = 'study-room-empty';
+            error.textContent = t('roomError');
+            el.studyRoomParticipants.append(error);
+            return;
+        }
         const cutoff = roomNowMs() - ACTIVE_WINDOW_MS;
+        const retentionCutoff = roomNowMs() - OFFLINE_RECORD_RETENTION_MS;
+        const participantById = new Map(latestMemberDocs.map(item => [item.id, item.data]));
         const byUser = new Map();
+        const allSessions = latestRoomMemberDocs.map(item => {
+            const participant = participantById.get(item.id) || {};
+            const member = { ...item.data, ...participant, active: item.data.active !== false };
+            if (toMillis(item.data.lastSeen) > toMillis(participant.lastSeen)) member.lastSeen = item.data.lastSeen;
+            return { id: item.id, data: member };
+        });
+        const knownSessionIds = new Set(allSessions.map(item => item.id));
         latestMemberDocs.forEach(item => {
+            if (!knownSessionIds.has(item.id)) allSessions.push({ id: item.id, data: { ...item.data, active: true } });
+        });
+        allSessions.forEach(item => {
             const member = item.data;
-            if (!member.uid || toMillis(member.lastSeen) < cutoff) return;
+            if (!member.uid || toMillis(member.lastSeen) < retentionCutoff) return;
             const previous = byUser.get(member.uid);
-            if (!previous || toMillis(member.lastSeen) > toMillis(previous.lastSeen)) byUser.set(member.uid, member);
+            const online = member.active !== false && toMillis(member.lastSeen) >= cutoff;
+            const previousOnline = previous && previous.active !== false && toMillis(previous.lastSeen) >= cutoff;
+            if (!previous || (online && !previousOnline)
+                || (online === previousOnline && toMillis(member.lastSeen) > toMillis(previous.lastSeen))) {
+                byUser.set(member.uid, { ...member, sessionId: item.id });
+            }
         });
         const participants = [...byUser.values()];
-        el.studyRoomParticipantsCount.textContent = String(participants.length);
+        const onlineCount = participants.filter(member => member.active !== false && toMillis(member.lastSeen) >= cutoff).length;
+        el.studyRoomParticipantsCount.textContent = String(onlineCount);
         el.studyRoomParticipants.replaceChildren();
+        participantStatusNodes = new Map();
         participants.forEach(member => {
             const item = document.createElement('li');
             item.className = 'study-room-participant';
+            const isOnline = member.active !== false && toMillis(member.lastSeen) >= cutoff;
+            item.classList.toggle('is-offline', !isOnline);
             const identity = document.createElement('button');
             identity.type = 'button';
             identity.className = 'study-room-participant-identity';
@@ -802,8 +1080,13 @@
             identity.append(avatar, name);
             const status = document.createElement('span');
             status.className = 'study-room-participant-status';
-            const phase = member.status || 'idle';
-            status.textContent = phase === 'focus' ? t('focusStatus') : phase === 'break' ? t('breakStatus') : phase === 'paused' ? t('pausedStatus') : t('idleStatus');
+            status.dataset.phase = member.status || 'idle';
+            status.dataset.active = member.active === false ? 'false' : 'true';
+            status.dataset.lastSeen = String(toMillis(member.lastSeen));
+            status.dataset.endsAt = String(toMillis(member.personalEndsAt));
+            status.dataset.remaining = String(Number(member.personalRemainingSeconds) || 0);
+            if (member.sessionId) participantStatusNodes.set(member.sessionId, status);
+            renderParticipantStatus(status);
             item.append(identity, status);
             el.studyRoomParticipants.append(item);
         });
@@ -811,6 +1094,11 @@
             const empty = document.createElement('li');
             empty.className = 'study-room-empty';
             empty.textContent = t('noParticipants');
+            el.studyRoomParticipants.append(empty);
+        } else if (participants.length && onlineCount === 0) {
+            const empty = document.createElement('li');
+            empty.className = 'study-room-empty';
+            empty.textContent = t('noOnlineParticipants');
             el.studyRoomParticipants.append(empty);
         }
     }
@@ -869,8 +1157,8 @@
     }
 
     function personalTimeRemaining() {
-        const duration = personalTimerPhase === 'break' ? BREAK_SECONDS : FOCUS_SECONDS;
-        if (personalTimerPhase === 'idle') return FOCUS_SECONDS;
+        if (personalTimerPhase === 'idle') return focusDurationSeconds();
+        const duration = personalCurrentDurationSeconds || focusDurationSeconds();
         if (personalTimerPaused) return Math.max(0, Math.min(duration, Number(personalTimerRemainingSeconds) || 0));
         const remainingMs = personalTimerMonotonicEnd === null
             ? toMillis(personalTimerEndsAt) - roomNowMs()
@@ -886,7 +1174,7 @@
         const state = personalStatus();
         el.studyRoomPersonalPanel.dataset.phase = state;
         el.studyRoomPersonalCountdown.textContent = `${minutes}:${remainder}`;
-        const duration = personalTimerPhase === 'break' ? BREAK_SECONDS : FOCUS_SECONDS;
+        const duration = state === 'idle' ? focusDurationSeconds() : (personalCurrentDurationSeconds || focusDurationSeconds());
         const progress = state === 'idle' ? 0 : Math.max(0, Math.min(100, ((duration - seconds) / duration) * 100));
         el.studyRoomPersonalRing.style.setProperty('--personal-progress', `${progress}%`);
         el.studyRoomPersonalProgress.style.width = `${progress}%`;
@@ -911,13 +1199,22 @@
         const previousSession = personalTimerSessionId;
         personalTimerPhase = ['focus', 'break'].includes(data.personalPhase) ? data.personalPhase : 'idle';
         personalTimerPaused = data.personalPaused === true;
-        personalTimerRemainingSeconds = Math.max(0, Math.min(FOCUS_SECONDS, Number(data.personalRemainingSeconds) || 0));
+        personalFocusMinutes = clampTimerMinutes(data.personalFocusMinutes, personalFocusMinutes);
+        personalBreakMinutes = clampTimerMinutes(data.personalBreakMinutes, personalBreakMinutes);
+        const maximum = MAX_TIMER_MINUTES * 60;
+        personalTimerRemainingSeconds = Math.max(0, Math.min(maximum, Number(data.personalRemainingSeconds) || 0));
+        const storedDuration = Number(data.personalDurationSeconds);
+        personalCurrentDurationSeconds = Number.isInteger(storedDuration) && storedDuration >= 60 && storedDuration <= maximum
+            ? storedDuration
+            : (personalTimerPhase === 'break' ? breakDurationSeconds() : focusDurationSeconds());
         personalTimerStartedAt = data.personalStartedAt || null;
         personalTimerEndsAt = data.personalEndsAt || null;
         personalTimerSessionId = String(data.personalSessionId || '');
         personalCompletedFocusCount = Math.max(0, Number(data.personalCompletedFocusCount) || 0);
         shareAchievements = data.shareAchievements === true;
         el.studyRoomShareAchievements.checked = shareAchievements;
+        el.studyRoomFocusMinutes.value = String(personalFocusMinutes);
+        el.studyRoomBreakMinutes.value = String(personalBreakMinutes);
         const nextEnd = toMillis(personalTimerEndsAt);
         if (previousEnd !== nextEnd || previousSession !== personalTimerSessionId) {
             personalTimerMonotonicEnd = !personalTimerPaused && ['focus', 'break'].includes(personalTimerPhase) && nextEnd
@@ -930,7 +1227,17 @@
         if (!ownParticipantRef) return;
         const ref = ownParticipantRef;
         const mutationId = ++personalTimerMutationId;
-        ref.update({ ...update, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }).catch(async error => {
+        const timestamp = firebase.firestore.FieldValue.serverTimestamp();
+        const batch = db.batch();
+        batch.update(ref, { ...update, lastSeen: timestamp });
+        if (ownMemberRef) batch.set(ownMemberRef, {
+            uid: user.uid,
+            displayName: safeNickname(),
+            status: update.status || personalStatus(),
+            lastSeen: timestamp,
+            active: true
+        }, { merge: true });
+        batch.commit().catch(async error => {
             console.warn('Personal study room timer save error:', error);
             if (mutationId !== personalTimerMutationId || ref !== ownParticipantRef) return;
             try {
@@ -955,28 +1262,32 @@
         if (action === 'start' && phase === 'idle') {
             enterImmersive(true);
             personalTimerNeedsClockRepair = !serverClockSynced;
+            const duration = focusDurationSeconds();
             update = {
-                personalPhase: 'focus', personalPaused: false, personalRemainingSeconds: FOCUS_SECONDS,
+                personalPhase: 'focus', personalPaused: false, personalRemainingSeconds: duration,
+                personalDurationSeconds: duration,
                 personalStartedAt: firebase.firestore.Timestamp.fromDate(new Date(now)),
-                personalEndsAt: firebase.firestore.Timestamp.fromDate(new Date(now + FOCUS_SECONDS * 1000)),
+                personalEndsAt: firebase.firestore.Timestamp.fromDate(new Date(now + duration * 1000)),
                 personalSessionId: createId(), status: 'focus'
             };
         } else if (action === 'pause' && ['focus', 'break'].includes(phase) && !personalTimerPaused) {
             if (remaining <= 0) return advancePersonalTimer();
             personalTimerNeedsClockRepair = false;
-            update = { personalPaused: true, personalRemainingSeconds: remaining, personalEndsAt: null, status: 'paused' };
+            update = { personalPaused: true, personalRemainingSeconds: remaining, personalDurationSeconds: personalCurrentDurationSeconds, personalEndsAt: null, status: 'paused' };
         } else if (action === 'resume' && ['focus', 'break'].includes(phase) && personalTimerPaused) {
             const seconds = Math.max(1, remaining);
             personalTimerNeedsClockRepair = !serverClockSynced;
             update = {
-                personalPaused: false, personalRemainingSeconds: seconds,
+                personalPaused: false, personalRemainingSeconds: seconds, personalDurationSeconds: personalCurrentDurationSeconds,
                 personalEndsAt: firebase.firestore.Timestamp.fromDate(new Date(now + seconds * 1000)),
                 status: phase
             };
         } else if (action === 'reset') {
             personalTimerNeedsClockRepair = false;
+            const duration = focusDurationSeconds();
             update = {
-                personalPhase: 'idle', personalPaused: false, personalRemainingSeconds: FOCUS_SECONDS,
+                personalPhase: 'idle', personalPaused: false, personalRemainingSeconds: duration,
+                personalDurationSeconds: duration,
                 personalStartedAt: null, personalEndsAt: null, personalSessionId: '', status: 'idle'
             };
         }
@@ -986,6 +1297,7 @@
             personalPhase: update.personalPhase ?? personalTimerPhase,
             personalPaused: update.personalPaused ?? personalTimerPaused,
             personalRemainingSeconds: update.personalRemainingSeconds ?? personalTimerRemainingSeconds,
+            personalDurationSeconds: update.personalDurationSeconds ?? personalCurrentDurationSeconds,
             personalStartedAt: Object.prototype.hasOwnProperty.call(update, 'personalStartedAt') ? update.personalStartedAt : personalTimerStartedAt,
             personalEndsAt: update.personalEndsAt,
             personalSessionId: update.personalSessionId ?? personalTimerSessionId,
@@ -1004,7 +1316,7 @@
         personalTimerAdvancing = true;
         const completedFocus = personalTimerPhase === 'focus';
         const nextPhase = completedFocus ? 'break' : 'focus';
-        const nextDuration = completedFocus ? BREAK_SECONDS : FOCUS_SECONDS;
+        const nextDuration = completedFocus ? breakDurationSeconds() : focusDurationSeconds();
         const endedSessionId = personalTimerSessionId;
         const now = roomNowMs();
         personalTimerNeedsClockRepair = !serverClockSynced;
@@ -1012,6 +1324,7 @@
             personalPhase: nextPhase,
             personalPaused: false,
             personalRemainingSeconds: nextDuration,
+            personalDurationSeconds: nextDuration,
             personalStartedAt: firebase.firestore.Timestamp.fromDate(new Date(now)),
             personalEndsAt: firebase.firestore.Timestamp.fromDate(new Date(now + nextDuration * 1000)),
             personalSessionId: createId(),
@@ -1040,6 +1353,53 @@
             setStatus(t('roomReady'));
         } catch (error) {
             console.warn('Study room profile sharing update error:', error);
+            setStatus(t('roomError'), true);
+        }
+    }
+
+    async function savePersonalTimerSettings(event) {
+        event.preventDefault();
+        const focus = Number(el.studyRoomFocusMinutes.value);
+        const rest = Number(el.studyRoomBreakMinutes.value);
+        if (!Number.isInteger(focus) || !Number.isInteger(rest)
+            || focus < 1 || focus > MAX_TIMER_MINUTES || rest < 1 || rest > MAX_TIMER_MINUTES) {
+            setStatus(t('timerRangeError'), true);
+            return;
+        }
+        personalFocusMinutes = focus;
+        personalBreakMinutes = rest;
+        localStorage.setItem(personalTimerSettingsKey(), JSON.stringify({ focus, break: rest }));
+        if (personalTimerPhase === 'idle') {
+            personalTimerRemainingSeconds = focusDurationSeconds();
+            personalCurrentDurationSeconds = focusDurationSeconds();
+        }
+        renderPersonalTimer();
+        renderMembers();
+        try {
+            await writeParticipant();
+            setStatus(t('timerSettingsUpdated'));
+        } catch (error) {
+            console.warn('Personal study room timer settings save error:', error);
+            setStatus(t('roomError'), true);
+        }
+    }
+
+    async function renamePrivateRoom(event) {
+        event.preventDefault();
+        if (!roomRef || !roomData || roomData.ownerUid !== user?.uid || roomCode === PUBLIC_ROOM_ID) return;
+        const roomName = String(el.studyRoomRenameInput.value || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40);
+        if (!roomName) {
+            el.studyRoomRenameInput.focus();
+            setStatus(t('roomNameRequired'), true);
+            return;
+        }
+        try {
+            await roomRef.update({ roomName, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+            roomData = { ...roomData, roomName };
+            renderRoom();
+            setStatus(t('nameUpdated'));
+        } catch (error) {
+            console.warn('Study room rename error:', error);
             setStatus(t('roomError'), true);
         }
     }
@@ -1141,9 +1501,14 @@
         subscribeGlobalPresence();
         if (!el.studyRoomOverlay.hidden) setStatus(t('roomReady'));
         const invitedCode = new URLSearchParams(window.location.search).get('room');
-        if (invitedCode && /^[A-Z0-9]{6}$/.test(invitedCode.toUpperCase())) {
+        const rememberedCode = sessionStorage.getItem('studyRoomActiveCode') || '';
+        const roomToResume = invitedCode && (invitedCode.toUpperCase() === PUBLIC_ROOM_ID || /^[A-Z0-9]{6}$/.test(invitedCode.toUpperCase()))
+            ? invitedCode.toUpperCase()
+            : (rememberedCode === PUBLIC_ROOM_ID || /^[A-Z0-9]{6}$/.test(rememberedCode) ? rememberedCode : '');
+        if (roomToResume) {
             openDialog();
-            joinPrivateRoom(invitedCode.toUpperCase());
+            if (roomToResume === PUBLIC_ROOM_ID) joinPublicRoom();
+            else joinPrivateRoom(roomToResume);
         }
     }
 
@@ -1174,7 +1539,7 @@
             if (!document.fullscreenElement && el.studyRoomOverlay.classList.contains('is-personal-immersive')) exitImmersive();
         });
         el.joinPublicRoomButton.addEventListener('click', joinPublicRoom);
-        el.createPrivateRoomButton.addEventListener('click', createPrivateRoom);
+        el.createPrivateRoomForm.addEventListener('submit', createPrivateRoom);
         el.joinPrivateRoomForm.addEventListener('submit', event => {
             event.preventDefault();
             joinPrivateRoom(el.studyRoomCodeInput.value);
@@ -1187,6 +1552,8 @@
         el.studyRoomPersonalPauseButton.addEventListener('click', () => runPersonalTimerAction('pause'));
         el.studyRoomPersonalResumeButton.addEventListener('click', () => runPersonalTimerAction('resume'));
         el.studyRoomPersonalResetButton.addEventListener('click', () => runPersonalTimerAction('reset'));
+        el.studyRoomTimerSettingsForm.addEventListener('submit', savePersonalTimerSettings);
+        el.studyRoomRenameForm.addEventListener('submit', renamePrivateRoom);
         el.studyRoomShareAchievements.addEventListener('change', event => setAchievementsSharing(event.currentTarget.checked));
         el.copyStudyRoomLinkButton.addEventListener('click', copyInviteLink);
         el.shareStudyRoomButton.addEventListener('click', shareInviteLink);
@@ -1197,12 +1564,20 @@
         document.getElementById('langSelect')?.addEventListener('change', () => window.setTimeout(renderStaticText, 0));
         window.addEventListener('molham:cloud-state-updated', () => {
             renderStaticText();
-            if (roomCode && shareAchievements) writeParticipant().catch(error => console.warn('Study room profile refresh error:', error));
+            if (!roomCode) return;
+            updateRoomPresence().catch(error => console.warn('Study room profile refresh error:', error));
+            if (shareAchievements) writeParticipant().catch(error => console.warn('Study room profile refresh error:', error));
         });
         window.addEventListener('molham:dashboard-language-changed', renderStaticText);
-        window.addEventListener('pagehide', () => {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            updatePresence().catch(error => console.warn('Study room presence resume error:', error));
+            syncRoomClock();
+            if (roomCode && ownParticipantRef) updateRoomPresence().catch(error => console.warn('Study room presence resume error:', error));
+        });
+        window.addEventListener('pagehide', event => {
+            if (event.persisted) return;
             if (ownPresenceRef) ownPresenceRef.delete().catch(() => {});
-            if (ownParticipantRef) ownParticipantRef.delete().catch(() => {});
             if (ownMemberRef && user) ownMemberRef.set({ active: false, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
         });
         auth.onAuthStateChanged(handleAuthState);
