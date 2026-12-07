@@ -45,29 +45,47 @@ service cloud.firestore {
         return signedInAndEligible();
       }
 
+      function isRoomMember() {
+        return signedInAndEligible()
+          && exists(/databases/$(database)/documents/studyRooms/$(roomId)/roomAccess/$(request.auth.uid));
+      }
+
       allow read: if canUseRoom();
       allow create: if canUseRoom()
         && request.resource.data.keys().hasOnly([
-          'roomCode', 'roomType', 'ownerUid', 'timerPhase', 'timerStartedAt', 'timerEndsAt',
+          'roomCode', 'roomType', 'ownerUid', 'timerPhase', 'timerPaused', 'timerRemainingSeconds',
+          'completedFocusCount', 'timerStartedAt', 'timerEndsAt',
           'timerSessionId', 'lastCompletedFocusSessionId', 'lastCompletedFocusStartedAt',
           'lastCompletedAt', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.roomCode == roomId
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.timerPhase == 'idle'
+        && request.resource.data.timerPaused == false
+        && request.resource.data.timerRemainingSeconds == 2700
+        && request.resource.data.completedFocusCount == 0
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp
         && ((roomId == 'PUBLIC' && request.resource.data.roomType == 'public')
           || (roomId.matches('^[A-Z0-9]{6}$') && request.resource.data.roomType == 'private'));
       allow update: if canUseRoom()
+        && request.auth.uid == resource.data.ownerUid
         && request.resource.data.roomCode == resource.data.roomCode
         && request.resource.data.roomType == resource.data.roomType
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'timerPhase', 'timerStartedAt', 'timerEndsAt', 'timerSessionId',
+          'timerPhase', 'timerPaused', 'timerRemainingSeconds', 'completedFocusCount',
+          'timerStartedAt', 'timerEndsAt', 'timerSessionId',
           'lastCompletedFocusSessionId', 'lastCompletedFocusStartedAt', 'lastCompletedAt', 'updatedAt'
         ])
         && request.resource.data.timerPhase in ['idle', 'focus', 'break']
+        && request.resource.data.timerPaused is bool
+        && request.resource.data.timerRemainingSeconds is int
+        && request.resource.data.timerRemainingSeconds >= 0
+        && request.resource.data.timerRemainingSeconds <= 2700
+        && request.resource.data.completedFocusCount is int
+        && request.resource.data.completedFocusCount >= resource.data.get('completedFocusCount', 0)
+        && request.resource.data.completedFocusCount <= resource.data.get('completedFocusCount', 0) + 1
         && (request.resource.data.timerStartedAt == null || request.resource.data.timerStartedAt is timestamp)
         && (request.resource.data.timerEndsAt == null || request.resource.data.timerEndsAt is timestamp)
         && request.resource.data.timerSessionId is string
@@ -79,34 +97,128 @@ service cloud.firestore {
         && roomId != 'PUBLIC'
         && resource.data.ownerUid == request.auth.uid;
 
-      match /participants/{sessionId} {
-        allow read: if signedInAndEligible();
+      match /roomAccess/{userId} {
+        allow read: if signedInAndEligible() && request.auth.uid == userId;
         allow create: if signedInAndEligible()
-          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'status', 'lastSeen', 'joinedAt'])
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['uid', 'joinedAt', 'lastSeen'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 28
-          && request.resource.data.status in ['idle', 'focus', 'break']
-          && request.resource.data.lastSeen is timestamp
-          && request.resource.data.joinedAt is timestamp;
+          && request.resource.data.joinedAt is timestamp
+          && request.resource.data.lastSeen is timestamp;
         allow update: if signedInAndEligible()
+          && request.auth.uid == userId
           && resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'status', 'lastSeen', 'joinedAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'joinedAt', 'lastSeen'])
+          && request.resource.data.uid == request.auth.uid
+          && (request.resource.data.joinedAt == resource.data.joinedAt
+            || request.resource.data.joinedAt == request.time)
+          && request.resource.data.lastSeen is timestamp;
+        allow delete: if false;
+      }
+
+      match /participants/{sessionId} {
+        allow read: if isRoomMember();
+        allow create: if isRoomMember()
+          && request.resource.data.keys().hasOnly([
+            'uid', 'displayName', 'status', 'lastSeen', 'joinedAt',
+            'personalPhase', 'personalPaused', 'personalRemainingSeconds', 'personalStartedAt', 'personalEndsAt',
+            'personalSessionId', 'personalCompletedFocusCount', 'shareAchievements', 'achievementPoints',
+            'achievementFocusMinutes', 'achievementStudyDays', 'achievementCompletedTasks', 'achievementStreak'
+          ])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.displayName is string
           && request.resource.data.displayName.size() <= 28
-          && request.resource.data.status in ['idle', 'focus', 'break']
+          && request.resource.data.status in ['idle', 'focus', 'break', 'paused']
           && request.resource.data.lastSeen is timestamp
-          && request.resource.data.joinedAt is timestamp;
-        allow delete: if signedInAndEligible()
+          && request.resource.data.joinedAt is timestamp
+          && request.resource.data.personalPhase in ['idle', 'focus', 'break']
+          && request.resource.data.personalPaused is bool
+          && request.resource.data.personalRemainingSeconds is int
+          && request.resource.data.personalRemainingSeconds >= 0
+          && request.resource.data.personalRemainingSeconds <= 2700
+          && (request.resource.data.personalStartedAt == null || request.resource.data.personalStartedAt is timestamp)
+          && (request.resource.data.personalEndsAt == null || request.resource.data.personalEndsAt is timestamp)
+          && request.resource.data.personalSessionId is string
+          && request.resource.data.personalCompletedFocusCount is int
+          && request.resource.data.personalCompletedFocusCount >= 0
+          && request.resource.data.shareAchievements is bool
+          && request.resource.data.achievementPoints is int
+          && request.resource.data.achievementPoints >= 0
+          && request.resource.data.achievementPoints <= 1000000000
+          && request.resource.data.achievementFocusMinutes is int
+          && request.resource.data.achievementFocusMinutes >= 0
+          && request.resource.data.achievementFocusMinutes <= 10000000
+          && request.resource.data.achievementStudyDays is int
+          && request.resource.data.achievementStudyDays >= 0
+          && request.resource.data.achievementStudyDays <= 10000
+          && request.resource.data.achievementCompletedTasks is int
+          && request.resource.data.achievementCompletedTasks >= 0
+          && request.resource.data.achievementCompletedTasks <= 100000
+          && request.resource.data.achievementStreak is int
+          && request.resource.data.achievementStreak >= 0
+          && request.resource.data.achievementStreak <= 3650
+          && (request.resource.data.shareAchievements
+            || (request.resource.data.achievementPoints == 0
+              && request.resource.data.achievementFocusMinutes == 0
+              && request.resource.data.achievementStudyDays == 0
+              && request.resource.data.achievementCompletedTasks == 0
+              && request.resource.data.achievementStreak == 0));
+        allow update: if isRoomMember()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'uid', 'displayName', 'status', 'lastSeen', 'joinedAt',
+            'personalPhase', 'personalPaused', 'personalRemainingSeconds', 'personalStartedAt', 'personalEndsAt',
+            'personalSessionId', 'personalCompletedFocusCount', 'shareAchievements', 'achievementPoints',
+            'achievementFocusMinutes', 'achievementStudyDays', 'achievementCompletedTasks', 'achievementStreak'
+          ])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 28
+          && request.resource.data.status in ['idle', 'focus', 'break', 'paused']
+          && request.resource.data.lastSeen is timestamp
+          && request.resource.data.joinedAt == resource.data.joinedAt
+          && request.resource.data.personalPhase in ['idle', 'focus', 'break']
+          && request.resource.data.personalPaused is bool
+          && request.resource.data.personalRemainingSeconds is int
+          && request.resource.data.personalRemainingSeconds >= 0
+          && request.resource.data.personalRemainingSeconds <= 2700
+          && (request.resource.data.personalStartedAt == null || request.resource.data.personalStartedAt is timestamp)
+          && (request.resource.data.personalEndsAt == null || request.resource.data.personalEndsAt is timestamp)
+          && request.resource.data.personalSessionId is string
+          && request.resource.data.personalCompletedFocusCount is int
+          && request.resource.data.personalCompletedFocusCount >= resource.data.get('personalCompletedFocusCount', 0)
+          && request.resource.data.personalCompletedFocusCount <= resource.data.get('personalCompletedFocusCount', 0) + 1
+          && request.resource.data.shareAchievements is bool
+          && request.resource.data.achievementPoints is int
+          && request.resource.data.achievementPoints >= 0
+          && request.resource.data.achievementPoints <= 1000000000
+          && request.resource.data.achievementFocusMinutes is int
+          && request.resource.data.achievementFocusMinutes >= 0
+          && request.resource.data.achievementFocusMinutes <= 10000000
+          && request.resource.data.achievementStudyDays is int
+          && request.resource.data.achievementStudyDays >= 0
+          && request.resource.data.achievementStudyDays <= 10000
+          && request.resource.data.achievementCompletedTasks is int
+          && request.resource.data.achievementCompletedTasks >= 0
+          && request.resource.data.achievementCompletedTasks <= 100000
+          && request.resource.data.achievementStreak is int
+          && request.resource.data.achievementStreak >= 0
+          && request.resource.data.achievementStreak <= 3650
+          && (request.resource.data.shareAchievements
+            || (request.resource.data.achievementPoints == 0
+              && request.resource.data.achievementFocusMinutes == 0
+              && request.resource.data.achievementStudyDays == 0
+              && request.resource.data.achievementCompletedTasks == 0
+              && request.resource.data.achievementStreak == 0));
+        allow delete: if isRoomMember()
           && (resource.data.uid == request.auth.uid
             || (resource.data.lastSeen is timestamp
               && resource.data.lastSeen < request.time - duration.value(2, 'm')));
       }
 
       match /members/{userId} {
-        allow read: if signedInAndEligible();
-        allow create: if signedInAndEligible()
+        allow read: if isRoomMember();
+        allow create: if isRoomMember()
           && request.resource.data.keys().hasOnly(['uid', 'displayName', 'joinedAt', 'lastSeen', 'active'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.displayName is string
@@ -114,7 +226,7 @@ service cloud.firestore {
           && request.resource.data.joinedAt == request.time
           && request.resource.data.lastSeen is timestamp
           && request.resource.data.active == true;
-        allow update: if signedInAndEligible()
+        allow update: if isRoomMember()
           && resource.data.uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['uid', 'displayName', 'joinedAt', 'lastSeen', 'active'])
           && request.resource.data.uid == request.auth.uid
@@ -124,14 +236,14 @@ service cloud.firestore {
           && request.resource.data.displayName.size() <= 28
           && request.resource.data.lastSeen is timestamp
           && request.resource.data.active is bool;
-        allow delete: if signedInAndEligible()
+        allow delete: if isRoomMember()
           && (resource.data.uid == request.auth.uid
             || (resource.data.lastSeen is timestamp
               && resource.data.lastSeen < request.time - duration.value(2, 'm')));
       }
 
       match /rewards/{rewardId} {
-        allow get: if signedInAndEligible();
+        allow get: if signedInAndEligible() && resource.data.uid == request.auth.uid;
         allow list: if false;
         allow create: if signedInAndEligible()
           && request.resource.data.keys().hasOnly(['uid', 'sessionId', 'presenceSessionId', 'points', 'createdAt'])
@@ -154,15 +266,15 @@ service cloud.firestore {
       }
 
       match /reactions/{reactionId} {
-        allow read: if signedInAndEligible();
-        allow create: if signedInAndEligible()
+        allow read: if isRoomMember();
+        allow create: if isRoomMember()
           && request.resource.data.keys().hasOnly(['uid', 'displayName', 'emoji', 'createdAt'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.displayName is string
           && request.resource.data.displayName.size() <= 28
           && request.resource.data.emoji in ['👏', '🔥', '💪']
           && request.resource.data.createdAt is timestamp;
-        allow delete: if signedInAndEligible()
+        allow delete: if isRoomMember()
           && (resource.data.uid == request.auth.uid
             || (resource.data.createdAt is timestamp
               && resource.data.createdAt < request.time - duration.value(15, 's')));

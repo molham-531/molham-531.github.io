@@ -9,7 +9,7 @@
             document.documentElement.dataset.theme = 'dark';
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=113">
+    <link rel="stylesheet" href="style.css?v=115">
     <link rel="stylesheet" href="fonts.css?v=12">
     <link rel="icon" type="image/png" href="gnome-books.png">
     <link rel="apple-touch-icon" href="gnome-books.png">
@@ -432,8 +432,12 @@
             </header>
             <p class="study-room-status" id="studyRoomStatus" role="status" aria-live="polite"></p>
             <div class="study-room-lobby" id="studyRoomLobby">
-                <p id="studyRoomIntro">ذاكروا معًا بمؤقت متزامن، وشجّعوا بعضكم بتفاعلات سريعة.</p>
-                <button type="button" class="study-room-primary" id="joinPublicRoomButton">دخول غرفة المذاكرة العامة · ٤٥/١٠</button>
+                <p class="study-room-lobby-intro" id="studyRoomIntro">ذاكروا معًا بمؤقت متزامن، وشجّعوا بعضكم بتفاعلات سريعة.</p>
+                <button type="button" class="study-room-public-card" id="joinPublicRoomButton">
+                    <span class="study-room-option-icon" aria-hidden="true">🌐</span>
+                    <span class="study-room-option-copy"><strong id="publicRoomCardTitle">غرفة المذاكرة العامة</strong><small id="publicRoomCardMeta">انضم إلى جلسة تركيز مشتركة ٤٥/١٠</small></span>
+                    <span class="study-room-option-arrow" aria-hidden="true">←</span>
+                </button>
                 <form class="study-room-join-form" id="joinPrivateRoomForm">
                     <label for="studyRoomCodeInput" id="studyRoomCodeLabel">أدخل رمز غرفة خاصة</label>
                     <div class="study-room-code-row">
@@ -441,41 +445,105 @@
                         <button type="submit" id="joinPrivateRoomButton">انضمام</button>
                     </div>
                 </form>
-                <button type="button" class="study-room-secondary" id="createPrivateRoomButton">إنشاء غرفة خاصة</button>
+                <button type="button" class="study-room-create-card" id="createPrivateRoomButton">
+                    <span class="study-room-option-icon" aria-hidden="true">🔒</span>
+                    <span class="study-room-option-copy"><strong id="createRoomCardTitle">أنشئ غرفة لأصدقائك</strong><small id="createRoomCardMeta">رمز خاص ورابط دعوة قابل للمشاركة</small></span>
+                    <span class="study-room-option-arrow" aria-hidden="true">＋</span>
+                </button>
                 <p class="study-room-login-hint" id="studyRoomLoginHint" hidden>سجّل الدخول للمشاركة في غرف المذاكرة ومزامنة حضورك.</p>
             </div>
             <div class="study-room-active" id="studyRoomActive" hidden>
-                <div class="study-room-room-heading">
+                <div class="study-room-room-heading study-room-card">
                     <div>
+                        <span class="study-room-live-pill"><i aria-hidden="true"></i><span id="studyRoomLiveLabel">غرفة مباشرة</span></span>
                         <h3 id="activeStudyRoomName"></h3>
-                        <p id="activeStudyRoomCode" dir="ltr"></p>
+                        <p class="study-room-room-code" id="activeStudyRoomCode" dir="ltr"></p>
                     </div>
-                    <button type="button" id="copyStudyRoomLinkButton" class="study-room-secondary" hidden>نسخ رابط الدعوة</button>
-                </div>
-                <div class="study-room-timer-panel">
-                    <span id="studyRoomPhaseLabel">جلسة تركيز</span>
-                    <strong id="studyRoomCountdown" aria-live="off">45:00</strong>
-                    <button type="button" class="study-room-primary" id="studyRoomTimerButton">بدء جلسة ٤٥ دقيقة</button>
-                </div>
-                <div class="study-room-participants-heading">
-                    <h3 id="studyRoomParticipantsTitle">المشاركون الآن</h3>
-                    <span id="studyRoomParticipantsCount">0</span>
-                </div>
-                <ul class="study-room-participants" id="studyRoomParticipants"></ul>
-                <div class="study-room-reactions">
-                    <span id="studyRoomCheerLabel">شجّعهم بهدوء</span>
-                    <div class="study-room-reaction-buttons" role="group" aria-label="تفاعلات التشجيع">
-                        <button type="button" data-room-reaction="👏" aria-label="تصفيق">👏</button>
-                        <button type="button" data-room-reaction="🔥" aria-label="حماس">🔥</button>
-                        <button type="button" data-room-reaction="💪" aria-label="قوة">💪</button>
+                    <div class="study-room-room-actions">
+                        <span class="study-room-manager-pill" id="studyRoomManagerPill" hidden>👑 أنت مدير الغرفة</span>
+                        <button type="button" id="copyStudyRoomLinkButton" class="study-room-secondary" hidden>نسخ رابط الدعوة</button>
+                        <button type="button" id="shareStudyRoomButton" class="study-room-secondary" hidden>واتساب</button>
                     </div>
                 </div>
-                <div class="study-room-reaction-popups" id="studyRoomReactionPopups" aria-live="polite"></div>
+                <div class="study-room-timer-panel" id="studyRoomTimerPanel" data-phase="idle">
+                    <div class="study-room-timer-topline">
+                        <span class="study-room-sync-pill"><i aria-hidden="true"></i><span id="studyRoomSyncLabel">متزامن للجميع</span></span>
+                        <span class="study-room-round-pill" id="studyRoomRoundLabel">الجولة ١</span>
+                        <button type="button" class="study-room-fullscreen-button" id="studyRoomImmersiveButton" aria-pressed="false">⛶ <span id="studyRoomImmersiveLabel">ملء الشاشة</span></button>
+                    </div>
+                    <div class="study-room-timer-ring" id="studyRoomTimerRing" role="timer" aria-label="الوقت المتبقي">
+                        <div class="study-room-timer-face">
+                            <span id="studyRoomPhaseLabel">جلسة تركيز</span>
+                            <strong id="studyRoomCountdown" aria-live="off">45:00</strong>
+                            <small id="studyRoomTimerHint">ابدأوا عندما يكون الجميع مستعدًا</small>
+                        </div>
+                    </div>
+                    <div class="study-room-timer-progress" aria-hidden="true"><span id="studyRoomProgressBar"></span></div>
+                    <p class="study-room-manager-hint" id="studyRoomManagerHint">يدير المؤقت المشترك منشئ الغرفة</p>
+                    <div class="study-room-timer-controls" id="studyRoomTimerControls" role="group" aria-label="التحكم في مؤقت الغرفة">
+                        <button type="button" class="study-room-start-button" id="studyRoomStartButton"><span aria-hidden="true">▶</span><span id="studyRoomStartLabel">ابدأوا التركيز</span></button>
+                        <button type="button" class="study-room-pause-button" id="studyRoomPauseButton" hidden><span aria-hidden="true">Ⅱ</span><span id="studyRoomPauseLabel">إيقاف مؤقت</span></button>
+                        <button type="button" class="study-room-resume-button" id="studyRoomResumeButton" hidden><span aria-hidden="true">▶</span><span id="studyRoomResumeLabel">استئناف</span></button>
+                        <button type="button" class="study-room-reset-button" id="studyRoomResetButton" aria-label="إعادة ضبط مؤقت الغرفة" title="إعادة ضبط المؤقت" hidden>↺</button>
+                    </div>
+                    <div class="study-room-session-track" aria-hidden="true"><span>●</span><i></i><span>☕</span><i></i><span>●</span></div>
+                    <p class="study-room-session-caption" id="studyRoomSessionCaption">٤٥ دقيقة تركيز <b>·</b> ١٠ دقائق استراحة</p>
+                </div>
+                <section class="study-room-personal-panel study-room-card" id="studyRoomPersonalPanel" data-phase="idle">
+                    <div class="study-room-personal-heading">
+                        <div><span class="section-kicker" id="studyRoomPersonalEyebrow">على راحتك</span><h3 id="studyRoomPersonalTitle">مؤقتي الشخصي</h3></div>
+                        <span class="study-room-personal-status" id="studyRoomPersonalStatus">مستعد</span>
+                    </div>
+                    <div class="study-room-personal-clock">
+                        <strong id="studyRoomPersonalCountdown" role="timer" aria-live="off">45:00</strong>
+                        <span id="studyRoomPersonalHint">ابدأ أو أوقف مؤقتك دون التأثير على الآخرين</span>
+                    </div>
+                    <div class="study-room-personal-controls" role="group" aria-label="التحكم في مؤقتي الشخصي">
+                        <button type="button" id="studyRoomPersonalStartButton">▶ <span id="studyRoomPersonalStartLabel">ابدأ</span></button>
+                        <button type="button" id="studyRoomPersonalPauseButton" hidden>Ⅱ <span id="studyRoomPersonalPauseLabel">إيقاف مؤقت</span></button>
+                        <button type="button" id="studyRoomPersonalResumeButton" hidden>▶ <span id="studyRoomPersonalResumeLabel">استئناف</span></button>
+                        <button type="button" id="studyRoomPersonalResetButton" aria-label="إعادة ضبط مؤقتي الشخصي" title="إعادة ضبط المؤقت" hidden>↺</button>
+                    </div>
+                    <label class="study-room-profile-optin" for="studyRoomShareAchievements">
+                        <input type="checkbox" id="studyRoomShareAchievements">
+                        <span id="studyRoomShareAchievementsLabel">أشارك ملخص إنجازاتي مع أعضاء الغرفة</span>
+                    </label>
+                    <p class="study-room-profile-privacy" id="studyRoomProfilePrivacy">لا يظهر الملخص إلا داخل هذه الغرفة عند تفعيل المشاركة.</p>
+                </section>
+                <section class="study-room-people-card study-room-card">
+                    <div class="study-room-participants-heading">
+                        <div><span class="section-kicker" id="studyRoomPeopleEyebrow">نذاكر معًا</span><h3 id="studyRoomParticipantsTitle">المشاركون الآن</h3></div>
+                        <span id="studyRoomParticipantsCount">0</span>
+                    </div>
+                    <ul class="study-room-participants" id="studyRoomParticipants"></ul>
+                </section>
+                <section class="study-room-cheer-card study-room-card">
+                    <div class="study-room-reactions">
+                        <div><span class="section-kicker" id="studyRoomCheerEyebrow">تواصل بلا تشتيت</span><span id="studyRoomCheerLabel">شجّعهم بهدوء</span></div>
+                        <div class="study-room-reaction-buttons" role="group" aria-label="تفاعلات التشجيع">
+                            <button type="button" data-room-reaction="👏" aria-label="تصفيق">👏</button>
+                            <button type="button" data-room-reaction="🔥" aria-label="حماس">🔥</button>
+                            <button type="button" data-room-reaction="💪" aria-label="قوة">💪</button>
+                        </div>
+                    </div>
+                    <div class="study-room-reaction-popups" id="studyRoomReactionPopups" aria-live="polite"></div>
+                </section>
                 <button type="button" class="study-room-leave-button" id="leaveStudyRoomButton">مغادرة الغرفة</button>
             </div>
         </section>
+        <div class="study-room-profile-overlay" id="studyRoomProfileOverlay" hidden>
+            <section class="study-room-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="studyRoomProfileTitle">
+                <header>
+                    <div><span class="section-kicker" id="studyRoomProfileEyebrow">إنجازات داخل الغرفة</span><h3 id="studyRoomProfileTitle"></h3></div>
+                    <button type="button" id="studyRoomProfileCloseButton" aria-label="إغلاق الملف الشخصي">×</button>
+                </header>
+                <p id="studyRoomProfileIntro"></p>
+                <div class="study-room-profile-stats" id="studyRoomProfileStats"></div>
+                <div class="study-room-profile-badges" id="studyRoomProfileBadges"></div>
+            </section>
+        </div>
     </div>
     <script defer src="script.js?v=145"></script>
-    <script defer src="study-rooms.js?v=1"></script>
+    <script defer src="study-rooms.js?v=3"></script>
 </body>
 </html>
