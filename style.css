@@ -3288,9 +3288,8 @@ html[data-theme="light"] .study-room-public-card, html[data-theme="light"] .stud
 .study-room-personal-controls #studyRoomPersonalStartButton { background: color-mix(in srgb, var(--personal-phase-color, var(--primary)) 86%, #0f172a) !important; color: #fff !important; }
 .study-room-personal-controls #studyRoomPersonalResetButton { min-width: 42px !important; width: 42px; padding: 0 !important; color: var(--text-muted) !important; font-size: 20px; }
 .study-room-personal-controls [hidden] { display: none !important; }
-.study-room-profile-optin { display: flex; align-items: flex-start; gap: 8px; color: var(--text-muted); font-size: 10px; line-height: 1.55; cursor: pointer; }
-.study-room-profile-optin input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
-.study-room-profile-privacy { margin: -6px 0 0; color: var(--text-darker); font-size: 9px; line-height: 1.5; }
+.study-room-profile-visibility { display: inline-flex; align-items: center; justify-self: center; gap: 7px; max-width: 100%; margin: -3px 0 0; padding: 7px 12px; border: 1px solid color-mix(in srgb, #34d399 25%, var(--glass-border)); border-radius: 999px; background: color-mix(in srgb, #34d399 8%, var(--glass-bg)); color: var(--text-muted); font-size: 9px; line-height: 1.5; text-align: center; }
+.study-room-profile-visibility > span:first-child { color: #6ee7b7; font-size: 13px; }
 .study-room-people-card { grid-column: 1; }
 .study-room-cheer-card { grid-column: 2; }
 .study-room-participant-identity {
@@ -3372,8 +3371,7 @@ html[data-theme="light"] .study-room-profile-badge { color: #875700; }
 .study-room-overlay.is-personal-immersive .study-room-people-card,
 .study-room-overlay.is-personal-immersive .study-room-cheer-card,
 .study-room-overlay.is-personal-immersive .study-room-leave-button,
-.study-room-overlay.is-personal-immersive .study-room-profile-optin,
-.study-room-overlay.is-personal-immersive .study-room-profile-privacy { display: none !important; }
+.study-room-overlay.is-personal-immersive .study-room-profile-visibility { display: none !important; }
 .study-room-overlay.is-personal-immersive .study-room-timer-settings { display: none !important; }
 .study-room-overlay.is-personal-immersive .study-room-active {
     display: flex !important;
@@ -3482,18 +3480,53 @@ html[data-theme="light"] .study-room-profile-badge { color: #875700; }
     font-size: 10px;
     font-weight: 800;
 }
-.study-room-timer-settings { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 8px; width: min(100%, 600px); padding: 11px; border: 1px solid var(--glass-border-light); border-radius: 15px; background: color-mix(in srgb, var(--glass-bg) 70%, transparent); }
-.study-room-timer-settings > strong { flex: 0 0 100%; color: var(--text-muted); font-size: 10px; text-align: center; }
-.study-room-timer-settings label { display: grid; gap: 4px; color: var(--text-muted); font-size: 9px; font-weight: 700; }
-.study-room-timer-settings input { width: 96px; min-height: 35px; text-align: center; font-variant-numeric: tabular-nums; }
-.study-room-timer-settings button { min-height: 35px; }
+.study-room-timer-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 11px;
+    width: min(100%, 560px);
+    padding: 15px;
+    border: 1px solid var(--glass-border-light);
+    border-radius: 22px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg) 93%, #312e81 7%), color-mix(in srgb, var(--glass-bg) 84%, transparent));
+    box-shadow: 0 14px 34px color-mix(in srgb, #020617 18%, transparent), inset 0 1px 0 color-mix(in srgb, white 5%, transparent);
+}
+.study-room-timer-settings > strong { grid-column: 1 / -1; color: var(--text-main); font-size: 11px; font-weight: 800; text-align: center; }
+.study-room-timer-settings .study-room-duration-control {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    gap: 9px 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--personal-duration-color) 25%, var(--glass-border));
+    border-radius: 17px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--personal-duration-color) 10%, var(--glass-bg)), color-mix(in srgb, var(--bg-gradient-core) 84%, transparent));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 4%, transparent);
+}
+.study-room-duration-focus { --personal-duration-color: #a5b4fc; }
+.study-room-duration-break { --personal-duration-color: #6ee7b7; }
+.study-room-duration-icon { display: grid; grid-row: 1; grid-column: 1; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: color-mix(in srgb, var(--personal-duration-color) 14%, transparent); font-size: 19px; }
+.study-room-duration-label { grid-row: 1; grid-column: 2; color: var(--text-muted); font-size: 10px; font-weight: 800; }
+.study-room-duration-input-wrap { display: flex; grid-row: 2; grid-column: 1 / -1; align-items: center; gap: 8px; min-width: 0; min-height: 55px; padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--personal-duration-color) 18%, var(--glass-border)); border-radius: 14px; background: color-mix(in srgb, var(--bg-gradient-core) 82%, transparent); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.study-room-duration-control:focus-within .study-room-duration-input-wrap { border-color: color-mix(in srgb, var(--personal-duration-color) 70%, var(--glass-border)); background: color-mix(in srgb, var(--personal-duration-color) 8%, var(--bg-gradient-core)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--personal-duration-color) 13%, transparent); }
+.study-room-timer-settings .study-room-duration-input-wrap input { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 46px; padding: 0; border: 0 !important; border-radius: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important; color: var(--text-main) !important; font: 800 28px/1 'Orbitron', 'Cairo', monospace; font-variant-numeric: tabular-nums; text-align: center; direction: ltr; }
+.study-room-timer-settings .study-room-duration-input-wrap input:focus { border: 0 !important; outline: 0; box-shadow: none !important; }
+.study-room-duration-unit { flex: 0 0 auto; padding: 5px 7px; border-radius: 9px; background: color-mix(in srgb, var(--personal-duration-color) 12%, transparent); color: var(--personal-duration-color); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.study-room-timer-settings button { grid-column: 1 / -1; min-height: 43px; border-color: color-mix(in srgb, var(--primary) 46%, var(--glass-border)) !important; border-radius: 13px !important; background: linear-gradient(110deg, color-mix(in srgb, var(--primary) 24%, var(--glass-bg)), color-mix(in srgb, var(--primary) 12%, var(--glass-bg))) !important; color: var(--text-main) !important; font-size: 11px; }
 .study-room-participant.is-offline { opacity: .58; }
 .study-room-participant.is-offline .study-room-participant-status { color: var(--text-darker); }
 @media (max-width: 640px) {
     .study-room-create-form { grid-column: auto; }
-    .study-room-timer-settings { justify-content: stretch; }
-    .study-room-timer-settings label { flex: 1 1 95px; }
-    .study-room-timer-settings input { width: 100%; }
-    .study-room-timer-settings button { flex: 1 1 100%; }
+    .study-room-timer-settings { gap: 8px; padding: 11px; }
+    .study-room-timer-settings .study-room-duration-control { gap: 7px; padding: 9px; }
+    .study-room-duration-icon { width: 34px; height: 34px; }
+    .study-room-timer-settings .study-room-duration-input-wrap input { font-size: 24px; }
+}
+@media (max-width: 360px) {
+    .study-room-timer-settings { grid-template-columns: minmax(0, 1fr); }
+    .study-room-timer-settings > strong, .study-room-timer-settings button { grid-column: 1; }
 }
 

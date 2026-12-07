@@ -9,7 +9,7 @@
             document.documentElement.dataset.theme = 'dark';
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=117">
+    <link rel="stylesheet" href="style.css?v=118">
     <link rel="stylesheet" href="fonts.css?v=12">
     <link rel="icon" type="image/png" href="gnome-books.png">
     <link rel="apple-touch-icon" href="gnome-books.png">
@@ -495,15 +495,25 @@
                     </div>
                     <form class="study-room-timer-settings" id="studyRoomTimerSettingsForm">
                         <strong id="studyRoomTimerSettingsTitle">مدة مؤقتي بالدقائق</strong>
-                        <label><span id="studyRoomFocusMinutesLabel">تركيز</span><input id="studyRoomFocusMinutes" type="number" min="1" max="180" inputmode="numeric" value="45"></label>
-                        <label><span id="studyRoomBreakMinutesLabel">استراحة</span><input id="studyRoomBreakMinutes" type="number" min="1" max="180" inputmode="numeric" value="10"></label>
+                        <label class="study-room-duration-control study-room-duration-focus" for="studyRoomFocusMinutes">
+                            <span class="study-room-duration-icon" aria-hidden="true">🔥</span>
+                            <span class="study-room-duration-label" id="studyRoomFocusMinutesLabel">تركيز</span>
+                            <span class="study-room-duration-input-wrap">
+                                <input id="studyRoomFocusMinutes" type="number" min="1" max="180" inputmode="numeric" value="45">
+                                <span class="study-room-duration-unit" id="studyRoomFocusMinutesUnit">دقيقة</span>
+                            </span>
+                        </label>
+                        <label class="study-room-duration-control study-room-duration-break" for="studyRoomBreakMinutes">
+                            <span class="study-room-duration-icon" aria-hidden="true">☕</span>
+                            <span class="study-room-duration-label" id="studyRoomBreakMinutesLabel">استراحة</span>
+                            <span class="study-room-duration-input-wrap">
+                                <input id="studyRoomBreakMinutes" type="number" min="1" max="180" inputmode="numeric" value="10">
+                                <span class="study-room-duration-unit" id="studyRoomBreakMinutesUnit">دقيقة</span>
+                            </span>
+                        </label>
                         <button type="submit" id="studyRoomTimerSettingsSave">تطبيق المدد</button>
                     </form>
-                    <label class="study-room-profile-optin" for="studyRoomShareAchievements">
-                        <input type="checkbox" id="studyRoomShareAchievements">
-                        <span id="studyRoomShareAchievementsLabel">أشارك ملخص إنجازاتي مع أعضاء الغرفة</span>
-                    </label>
-                    <p class="study-room-profile-privacy" id="studyRoomProfilePrivacy">لا يظهر الملخص إلا داخل هذه الغرفة عند تفعيل المشاركة.</p>
+                    <p class="study-room-profile-visibility"><span aria-hidden="true">✦</span> <span id="studyRoomProfilePrivacyText">إنجازاتك ظاهرة لأعضاء الغرفة.</span></p>
                 </section>
                 <section class="study-room-people-card study-room-card">
                     <div class="study-room-participants-heading">
@@ -539,6 +549,6 @@
         </div>
     </div>
     <script defer src="script.js?v=145"></script>
-    <script defer src="study-rooms.js?v=5"></script>
+    <script defer src="study-rooms.js?v=6"></script>
 </body>
 </html>

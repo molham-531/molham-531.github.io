@@ -24,10 +24,11 @@
         'studyRoomPersonalRing', 'studyRoomPersonalProgress', 'studyRoomPersonalFullscreenButton', 'studyRoomPersonalFullscreenLabel',
         'studyRoomPersonalStartButton', 'studyRoomPersonalStartLabel', 'studyRoomPersonalPauseButton',
         'studyRoomPersonalPauseLabel', 'studyRoomPersonalResumeButton', 'studyRoomPersonalResumeLabel',
-        'studyRoomPersonalResetButton', 'studyRoomShareAchievements', 'studyRoomShareAchievementsLabel',
+        'studyRoomPersonalResetButton',
         'studyRoomTimerSettingsForm', 'studyRoomTimerSettingsTitle', 'studyRoomFocusMinutesLabel',
-        'studyRoomBreakMinutesLabel', 'studyRoomFocusMinutes', 'studyRoomBreakMinutes', 'studyRoomTimerSettingsSave',
-        'studyRoomProfilePrivacy', 'studyRoomProfileOverlay', 'studyRoomProfileTitle', 'studyRoomProfileEyebrow',
+        'studyRoomBreakMinutesLabel', 'studyRoomFocusMinutesUnit', 'studyRoomBreakMinutesUnit',
+        'studyRoomFocusMinutes', 'studyRoomBreakMinutes', 'studyRoomTimerSettingsSave',
+        'studyRoomProfilePrivacyText', 'studyRoomProfileOverlay', 'studyRoomProfileTitle', 'studyRoomProfileEyebrow',
         'studyRoomProfileIntro', 'studyRoomProfileStats', 'studyRoomProfileBadges', 'studyRoomProfileCloseButton'
     ];
     const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
@@ -40,7 +41,7 @@
             create: 'إنشاء غرفة خاصة', roomNameLabel: 'اسم الغرفة الخاصة', roomNamePlaceholder: 'مثال: مذاكرة الأحياء',
             roomNameFallback: 'غرفة خاصة', renameLabel: 'اسم الغرفة', renameSave: 'حفظ الاسم',
             nameUpdated: 'تم تحديث اسم الغرفة.', roomNameRequired: 'اكتب اسمًا للغرفة (حتى ٤٠ حرفًا).',
-            focusMinutes: 'تركيز بالدقائق', breakMinutes: 'استراحة بالدقائق', timerSettings: 'مدة مؤقتي بالدقائق',
+            focusMinutes: 'تركيز', breakMinutes: 'استراحة', timerSettings: 'مدد مؤقتي الشخصي',
             timerSettingsSave: 'تطبيق المدد', timerSettingsUpdated: 'تم حفظ مدد مؤقتك الشخصي.',
             timerRangeError: 'اختر مدة من دقيقة إلى ١٨٠ دقيقة.', disconnected: 'غير متصل',
             loginHint: 'سجّل الدخول للمشاركة في غرف المذاكرة ومزامنة حضورك.',
@@ -56,11 +57,9 @@
             personalStartMessage: 'بدأ مؤقتك الشخصي.', personalPauseMessage: 'أوقفت مؤقتك الشخصي مؤقتًا.',
             personalResumeMessage: 'استؤنف مؤقتك الشخصي.', personalResetMessage: 'أُعيد مؤقتك الشخصي إلى البداية.',
             personalFocusAlarm: 'انتهت جلسة تركيزك. حان وقت الاستراحة ☕', personalBreakAlarm: 'انتهت استراحتك. وقت العودة للتركيز 🔥',
-            shareAchievements: 'أشارك ملخص إنجازاتي مع أعضاء الغرفة',
-            profilePrivacy: 'لا يظهر الملخص إلا داخل هذه الغرفة عند تفعيل المشاركة.',
-            profileEyebrow: 'إنجازات داخل الغرفة', profileIntro: 'ملخص اختياري شاركه هذا الطالب مع أعضاء الغرفة.',
-            profileSelfIntro: 'هذا ملخصك الشخصي؛ لن يظهر للآخرين إلا عند تفعيل المشاركة.',
-            profilePrivate: 'لم يفعّل هذا الطالب مشاركة إنجازاته.', profilePoints: 'النقاط', profileHours: 'ساعات تركيز',
+            minuteUnit: 'دقيقة', profilePrivacy: 'إنجازاتك ظاهرة تلقائيًا لأعضاء الغرفة.',
+            profileEyebrow: 'إنجازات داخل الغرفة', profileIntro: 'ملخص إنجازات هذا الطالب داخل التطبيق.',
+            profilePoints: 'النقاط', profileHours: 'ساعات تركيز',
             profileTasks: 'مهام مكتملة', profileDays: 'أيام مذاكرة', profileStreak: 'أيام متتالية',
             badgePoints: 'جامع نقاط', badgeHours: 'تركيز مستمر', badgeTasks: 'منجز مهام', badgeDays: 'ملتزم بالمذاكرة',
             profileClose: 'إغلاق الملف الشخصي', peopleEyebrow: 'نذاكر معًا',
@@ -89,7 +88,7 @@
             create: 'Create a private room', roomNameLabel: 'Private room name', roomNamePlaceholder: 'Example: Biology study',
             roomNameFallback: 'Private room', renameLabel: 'Room name', renameSave: 'Save name',
             nameUpdated: 'Room name updated.', roomNameRequired: 'Enter a room name (up to 40 characters).',
-            focusMinutes: 'Focus minutes', breakMinutes: 'Break minutes', timerSettings: 'My timer lengths in minutes',
+            focusMinutes: 'Focus', breakMinutes: 'Break', timerSettings: 'My personal timer lengths',
             timerSettingsSave: 'Apply lengths', timerSettingsUpdated: 'Your personal timer lengths were saved.',
             timerRangeError: 'Choose a length from 1 to 180 minutes.', disconnected: 'Offline',
             loginHint: 'Sign in to join study rooms and sync your presence.',
@@ -105,11 +104,9 @@
             personalStartMessage: 'Your personal timer has started.', personalPauseMessage: 'Your personal timer is paused.',
             personalResumeMessage: 'Your personal timer has resumed.', personalResetMessage: 'Your personal timer is reset.',
             personalFocusAlarm: 'Your focus session is complete. Time for a break ☕', personalBreakAlarm: 'Your break is over. Time to focus 🔥',
-            shareAchievements: 'Share my study summary with room members',
-            profilePrivacy: 'Your summary appears only in this room when sharing is enabled.',
-            profileEyebrow: 'Study room achievements', profileIntro: 'An optional summary this student shared with room members.',
-            profileSelfIntro: 'This is your personal summary; others see it only when you enable sharing.',
-            profilePrivate: 'This student has not enabled achievement sharing.', profilePoints: 'Points', profileHours: 'Focus hours',
+            minuteUnit: 'min', profilePrivacy: 'Your achievements are automatically visible to room members.',
+            profileEyebrow: 'Study room achievements', profileIntro: 'This student’s achievement summary in the app.',
+            profilePoints: 'Points', profileHours: 'Focus hours',
             profileTasks: 'Tasks completed', profileDays: 'Study days', profileStreak: 'Day streak',
             badgePoints: 'Point collector', badgeHours: 'Focused learner', badgeTasks: 'Task finisher', badgeDays: 'Study regular',
             profileClose: 'Close profile', peopleEyebrow: 'Studying together',
@@ -182,7 +179,7 @@
     let serverClockSynced = false;
     let personalTimerNeedsClockRepair = false;
     let participantJoinedAt = null;
-    let shareAchievements = false;
+    let shareAchievements = true;
     let immersiveDismissedUntilIdle = false;
     let lastRenderedPersonalPhase = 'idle';
     let language = readLanguage();
@@ -301,10 +298,6 @@
         };
     }
 
-    function achievementsSharingKey() {
-        return `studyRoomShareAchievements:${user?.uid || 'guest'}:${roomCode || 'none'}`;
-    }
-
     function personalTimerSettingsKey() {
         return `studyRoomTimerSettings:${user?.uid || 'guest'}`;
     }
@@ -393,6 +386,8 @@
         el.studyRoomTimerSettingsTitle.textContent = t('timerSettings');
         el.studyRoomFocusMinutesLabel.textContent = t('focusMinutes');
         el.studyRoomBreakMinutesLabel.textContent = t('breakMinutes');
+        el.studyRoomFocusMinutesUnit.textContent = t('minuteUnit');
+        el.studyRoomBreakMinutesUnit.textContent = t('minuteUnit');
         el.studyRoomTimerSettingsSave.textContent = t('timerSettingsSave');
         el.studyRoomLoginHint.textContent = t('loginHint');
         el.copyStudyRoomLinkButton.textContent = t('copyLink');
@@ -408,8 +403,7 @@
         el.studyRoomPersonalResetButton.setAttribute('aria-label', t('personalReset'));
         el.studyRoomPersonalResetButton.title = t('personalReset');
         el.studyRoomPersonalFullscreenLabel.textContent = t(el.studyRoomOverlay.classList.contains('is-personal-immersive') ? 'exitImmersive' : 'immersive');
-        el.studyRoomShareAchievementsLabel.textContent = t('shareAchievements');
-        el.studyRoomProfilePrivacy.textContent = t('profilePrivacy');
+        el.studyRoomProfilePrivacyText.textContent = t('profilePrivacy');
         el.studyRoomProfileEyebrow.textContent = t('profileEyebrow');
         el.studyRoomProfileCloseButton.setAttribute('aria-label', t('profileClose'));
         el.studyRoomPeopleEyebrow.textContent = t('peopleEyebrow');
@@ -659,10 +653,9 @@
             personalTimerAdvancing = false;
             personalTimerMonotonicEnd = null;
             personalTimerNeedsClockRepair = false;
-            shareAchievements = localStorage.getItem(achievementsSharingKey()) === 'true';
+            shareAchievements = true;
             immersiveDismissedUntilIdle = false;
             lastRenderedPersonalPhase = 'idle';
-            el.studyRoomShareAchievements.checked = shareAchievements;
             ownMemberRef = memberRef;
             joinStage = 'room access';
             await ref.collection('roomAccess').doc(user.uid).set({
@@ -677,7 +670,7 @@
                 resumedExistingParticipant = true;
                 participantJoinedAt = saved.joinedAt || now;
                 applyOwnParticipantState(saved);
-                shareAchievements = saved.shareAchievements === true;
+                shareAchievements = true;
             } else {
                 if (existingParticipant.exists) {
                     participantId = createId();
@@ -742,7 +735,8 @@
     function writeParticipant() {
         if (!roomRef || !user || !ownParticipantRef) return Promise.resolve();
         const now = firebase.firestore.Timestamp.now();
-        const summary = shareAchievements ? getAchievementSummary() : { points: 0, focusMinutes: 0, studyDays: 0, completedTasks: 0, streak: 0 };
+        shareAchievements = true;
+        const summary = getAchievementSummary();
         const payload = {
             uid: user.uid,
             displayName: safeNickname(),
@@ -952,7 +946,7 @@
         personalTimerAdvancing = false;
         personalTimerMutationId += 1;
         personalTimerMonotonicEnd = null;
-        shareAchievements = false;
+        shareAchievements = true;
         immersiveDismissedUntilIdle = false;
         lastRenderedPersonalPhase = 'idle';
         personalTimerNeedsClockRepair = false;
@@ -1035,13 +1029,13 @@
         const byUser = new Map();
         const allSessions = latestRoomMemberDocs.map(item => {
             const participant = participantById.get(item.id) || {};
-            const member = { ...item.data, ...participant, active: item.data.active !== false };
+            const member = { ...item.data, ...participant, active: item.data.active !== false, shareAchievements: true };
             if (toMillis(item.data.lastSeen) > toMillis(participant.lastSeen)) member.lastSeen = item.data.lastSeen;
             return { id: item.id, data: member };
         });
         const knownSessionIds = new Set(allSessions.map(item => item.id));
         latestMemberDocs.forEach(item => {
-            if (!knownSessionIds.has(item.id)) allSessions.push({ id: item.id, data: { ...item.data, active: true } });
+            if (!knownSessionIds.has(item.id)) allSessions.push({ id: item.id, data: { ...item.data, active: true, shareAchievements: true } });
         });
         allSessions.forEach(item => {
             const member = item.data;
@@ -1067,7 +1061,7 @@
             const identity = document.createElement('button');
             identity.type = 'button';
             identity.className = 'study-room-participant-identity';
-            identity.setAttribute('aria-label', `${member.displayName || t('participantFallback')} · ${member.shareAchievements === true ? t('profileEyebrow') : t('profilePrivate')}`);
+            identity.setAttribute('aria-label', `${member.displayName || t('participantFallback')} · ${t('profileEyebrow')}`);
             identity.addEventListener('click', () => openParticipantProfile(member));
             const avatar = document.createElement('span');
             avatar.className = 'study-room-participant-avatar';
@@ -1105,11 +1099,7 @@
 
     function openParticipantProfile(member) {
         const isOwnProfile = member.uid === user?.uid;
-        if (!isOwnProfile && member.shareAchievements !== true) {
-            setStatus(t('profilePrivate'));
-            return;
-        }
-        const ownSummary = isOwnProfile && !member.shareAchievements ? getAchievementSummary() : null;
+        const ownSummary = isOwnProfile ? getAchievementSummary() : null;
         const points = Math.max(0, Number(ownSummary?.points ?? member.achievementPoints) || 0);
         const focusMinutes = Math.max(0, Number(ownSummary?.focusMinutes ?? member.achievementFocusMinutes) || 0);
         const studyDays = Math.max(0, Number(ownSummary?.studyDays ?? member.achievementStudyDays) || 0);
@@ -1118,7 +1108,7 @@
         el.studyRoomProfileTitle.textContent = member.uid === user?.uid
             ? `${member.displayName || safeNickname()} · ${t('you')}`
             : member.displayName || t('participantFallback');
-        el.studyRoomProfileIntro.textContent = isOwnProfile && !member.shareAchievements ? t('profileSelfIntro') : t('profileIntro');
+        el.studyRoomProfileIntro.textContent = t('profileIntro');
         el.studyRoomProfileStats.replaceChildren();
         [
             [t('profilePoints'), points.toLocaleString(language === 'ar' ? 'ar-EG' : 'en')],
@@ -1189,7 +1179,6 @@
         el.studyRoomPersonalPauseButton.hidden = state === 'idle' || state === 'paused';
         el.studyRoomPersonalResumeButton.hidden = state !== 'paused';
         el.studyRoomPersonalResetButton.hidden = state === 'idle';
-        el.studyRoomShareAchievements.checked = shareAchievements;
         syncImmersiveState(state);
     }
 
@@ -1211,8 +1200,7 @@
         personalTimerEndsAt = data.personalEndsAt || null;
         personalTimerSessionId = String(data.personalSessionId || '');
         personalCompletedFocusCount = Math.max(0, Number(data.personalCompletedFocusCount) || 0);
-        shareAchievements = data.shareAchievements === true;
-        el.studyRoomShareAchievements.checked = shareAchievements;
+        shareAchievements = true;
         el.studyRoomFocusMinutes.value = String(personalFocusMinutes);
         el.studyRoomBreakMinutes.value = String(personalBreakMinutes);
         const nextEnd = toMillis(personalTimerEndsAt);
@@ -1336,25 +1324,11 @@
         renderMembers();
         window.playAlarm?.();
         setStatus(t(completedFocus ? 'personalFocusAlarm' : 'personalBreakAlarm'));
-        if (completedFocus && window.MolhamStudyRoomRewards?.award(endedSessionId) && shareAchievements) {
+        if (completedFocus && window.MolhamStudyRoomRewards?.award(endedSessionId)) {
             writeParticipant().catch(error => console.warn('Study room profile refresh error:', error));
         }
         persistPersonalTimerUpdate(update);
         personalTimerAdvancing = false;
-    }
-
-    async function setAchievementsSharing(enabled) {
-        shareAchievements = Boolean(enabled);
-        localStorage.setItem(achievementsSharingKey(), String(shareAchievements));
-        el.studyRoomShareAchievements.checked = shareAchievements;
-        renderMembers();
-        try {
-            await writeParticipant();
-            setStatus(t('roomReady'));
-        } catch (error) {
-            console.warn('Study room profile sharing update error:', error);
-            setStatus(t('roomError'), true);
-        }
     }
 
     async function savePersonalTimerSettings(event) {
@@ -1554,7 +1528,6 @@
         el.studyRoomPersonalResetButton.addEventListener('click', () => runPersonalTimerAction('reset'));
         el.studyRoomTimerSettingsForm.addEventListener('submit', savePersonalTimerSettings);
         el.studyRoomRenameForm.addEventListener('submit', renamePrivateRoom);
-        el.studyRoomShareAchievements.addEventListener('change', event => setAchievementsSharing(event.currentTarget.checked));
         el.copyStudyRoomLinkButton.addEventListener('click', copyInviteLink);
         el.shareStudyRoomButton.addEventListener('click', shareInviteLink);
         el.leaveStudyRoomButton.addEventListener('click', () => leaveRoom(true));
@@ -1566,7 +1539,7 @@
             renderStaticText();
             if (!roomCode) return;
             updateRoomPresence().catch(error => console.warn('Study room profile refresh error:', error));
-            if (shareAchievements) writeParticipant().catch(error => console.warn('Study room profile refresh error:', error));
+            writeParticipant().catch(error => console.warn('Study room profile refresh error:', error));
         });
         window.addEventListener('molham:dashboard-language-changed', renderStaticText);
         document.addEventListener('visibilitychange', () => {
