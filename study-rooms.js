@@ -692,7 +692,6 @@
             const memberPresence = {
                 uid: user.uid,
                 displayName: safeNickname(),
-                status: personalStatus(),
                 lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
                 active: true
             };
@@ -763,7 +762,7 @@
         const memberRef = ownMemberRef;
         return Promise.all([
             ownParticipantRef.set({ ...payload, joinedAt: participantJoinedAt || now }, { merge: true }),
-            memberRef.set({ uid: user.uid, displayName: safeNickname(), status: personalStatus(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true })
+            memberRef.set({ uid: user.uid, displayName: safeNickname(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true })
         ]);
     }
 
@@ -772,7 +771,6 @@
         return ownMemberRef.set({
             uid: user.uid,
             displayName: safeNickname(),
-            status: personalStatus(),
             lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
             active: true
         }, { merge: true });
@@ -997,7 +995,8 @@
         const merged = { ...roomMember, ...participant };
         merged.displayName = String(newest.displayName || '').trim()
             || String(fallback.displayName || '').trim();
-        merged.status = newest.status || fallback.status || 'idle';
+        // Timer state belongs to the personal participant record; presence heartbeats must not override it.
+        merged.status = participant.status || roomMember.status || 'idle';
         merged.lastSeen = participantSeen > memberSeen ? participant.lastSeen
             : memberSeen > participantSeen ? roomMember.lastSeen
                 : participant.lastSeen ?? roomMember.lastSeen;
@@ -1250,7 +1249,6 @@
         if (ownMemberRef) batch.set(ownMemberRef, {
             uid: user.uid,
             displayName: safeNickname(),
-            status: update.status || personalStatus(),
             lastSeen: timestamp,
             active: true
         }, { merge: true });
