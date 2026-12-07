@@ -692,6 +692,7 @@
             const memberPresence = {
                 uid: user.uid,
                 displayName: safeNickname(),
+                status: personalStatus(),
                 lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
                 active: true
             };
@@ -762,7 +763,7 @@
         const memberRef = ownMemberRef;
         return Promise.all([
             ownParticipantRef.set({ ...payload, joinedAt: participantJoinedAt || now }, { merge: true }),
-            memberRef.set({ uid: user.uid, displayName: safeNickname(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true })
+            memberRef.set({ uid: user.uid, displayName: safeNickname(), status: personalStatus(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true })
         ]);
     }
 
@@ -771,6 +772,7 @@
         return ownMemberRef.set({
             uid: user.uid,
             displayName: safeNickname(),
+            status: personalStatus(),
             lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
             active: true
         }, { merge: true });
@@ -810,12 +812,20 @@
                     || previous.shareAchievements !== next.shareAchievements;
             });
             if (requiresFullRender) renderMembers();
-            else changedDocs.forEach(change => {
-                const participant = change.doc.data({ serverTimestamps: 'estimate' }) || {};
-                const roomMember = latestRoomMemberDocs.find(item => item.id === change.doc.id)?.data || {};
-                const merged = mergeRoomSession(roomMember, participant);
-                refreshParticipantStatusNode(change.doc.id, merged);
-            });
+            else {
+                let reconcileSessions = false;
+                changedDocs.forEach(change => {
+                    const participant = change.doc.data({ serverTimestamps: 'estimate' }) || {};
+                    const roomMember = latestRoomMemberDocs.find(item => item.id === change.doc.id)?.data || {};
+                    const previous = previousById.get(change.doc.id) || {};
+                    if (previous.status !== participant.status && !participantStatusNodes.has(change.doc.id)) {
+                        reconcileSessions = true;
+                        return;
+                    }
+                    refreshParticipantStatusNode(change.doc.id, mergeRoomSession(roomMember, participant));
+                });
+                if (reconcileSessions) renderMembers();
+            }
             cleanupStaleRoomRecords();
         }, error => {
             participantSnapshotLoaded = true;
@@ -837,12 +847,20 @@
                     || previous.active !== next.active;
             });
             if (requiresFullRender) renderMembers();
-            else changedDocs.forEach(change => {
-                const participant = latestMemberDocs.find(item => item.id === change.doc.id)?.data || {};
-                const roomMember = change.doc.data({ serverTimestamps: 'estimate' }) || {};
-                const merged = mergeRoomSession(roomMember, participant);
-                refreshParticipantStatusNode(change.doc.id, merged);
-            });
+            else {
+                let reconcileSessions = false;
+                changedDocs.forEach(change => {
+                    const participant = latestMemberDocs.find(item => item.id === change.doc.id)?.data || {};
+                    const roomMember = change.doc.data({ serverTimestamps: 'estimate' }) || {};
+                    const previous = previousById.get(change.doc.id) || {};
+                    if (previous.status !== roomMember.status && !participantStatusNodes.has(change.doc.id)) {
+                        reconcileSessions = true;
+                        return;
+                    }
+                    refreshParticipantStatusNode(change.doc.id, mergeRoomSession(roomMember, participant));
+                });
+                if (reconcileSessions) renderMembers();
+            }
             cleanupStaleRoomRecords();
         }, error => {
             memberSnapshotLoaded = true;
@@ -995,8 +1013,7 @@
         const merged = { ...roomMember, ...participant };
         merged.displayName = String(newest.displayName || '').trim()
             || String(fallback.displayName || '').trim();
-        // Timer state belongs to the personal participant record; presence heartbeats must not override it.
-        merged.status = participant.status || roomMember.status || 'idle';
+        merged.status = newest.status || fallback.status || 'idle';
         merged.lastSeen = participantSeen > memberSeen ? participant.lastSeen
             : memberSeen > participantSeen ? roomMember.lastSeen
                 : participant.lastSeen ?? roomMember.lastSeen;
@@ -1079,29 +1096,42 @@
         const participants = [...byUser.values()];
         const onlineCount = participants.filter(member => member.active !== false && toMillis(member.lastSeen) >= cutoff).length;
         el.studyRoomParticipantsCount.textContent = String(onlineCount);
-        el.studyRoomParticipants.replaceChildren();
+        const rowsByUid = new Map(Array.from(el.studyRoomParticipants.querySelectorAll('.study-room-participant'))
+            .map(row => [row.dataset.uid, row]));
+        const rowsToDisplay = [];
         participantStatusNodes = new Map();
         participants.forEach(member => {
-            const item = document.createElement('li');
-            item.className = 'study-room-participant';
+            let item = rowsByUid.get(member.uid);
+            if (item) rowsByUid.delete(member.uid);
+            else {
+                item = document.createElement('li');
+                item.className = 'study-room-participant';
+                const identity = document.createElement('button');
+                identity.type = 'button';
+                identity.className = 'study-room-participant-identity';
+                const avatar = document.createElement('span');
+                avatar.className = 'study-room-participant-avatar';
+                avatar.setAttribute('aria-hidden', 'true');
+                const name = document.createElement('span');
+                name.className = 'study-room-participant-name';
+                identity.append(avatar, name);
+                const status = document.createElement('span');
+                status.className = 'study-room-participant-status';
+                item.append(identity, status);
+            }
             const isOnline = member.active !== false && toMillis(member.lastSeen) >= cutoff;
+            item.dataset.uid = member.uid;
+            item.dataset.sessionId = member.sessionId || '';
             item.classList.toggle('is-offline', !isOnline);
-            const identity = document.createElement('button');
-            identity.type = 'button';
-            identity.className = 'study-room-participant-identity';
+            const identity = item.querySelector('.study-room-participant-identity');
             identity.setAttribute('aria-label', `${member.displayName || t('participantFallback')} · ${t('profileEyebrow')}`);
-            identity.addEventListener('click', () => openParticipantProfile(member));
-            const avatar = document.createElement('span');
-            avatar.className = 'study-room-participant-avatar';
-            avatar.setAttribute('aria-hidden', 'true');
-            const name = document.createElement('span');
-            name.className = 'study-room-participant-name';
+            identity.onclick = () => openParticipantProfile(member);
+            const avatar = item.querySelector('.study-room-participant-avatar');
+            const name = item.querySelector('.study-room-participant-name');
             const displayName = member.displayName || `${t('participantFallback')} ${String(member.uid).slice(0, 4)}`;
             avatar.textContent = Array.from(displayName.trim())[0] || '•';
             name.textContent = member.uid === user?.uid ? `${displayName} · ${t('you')}` : displayName;
-            identity.append(avatar, name);
-            const status = document.createElement('span');
-            status.className = 'study-room-participant-status';
+            const status = item.querySelector('.study-room-participant-status');
             status.dataset.phase = member.status || 'idle';
             status.dataset.active = member.active === false ? 'false' : 'true';
             status.dataset.lastSeen = String(toMillis(member.lastSeen));
@@ -1109,20 +1139,27 @@
             status.dataset.remaining = String(Number(member.personalRemainingSeconds) || 0);
             if (member.sessionId) participantStatusNodes.set(member.sessionId, status);
             renderParticipantStatus(status);
-            item.append(identity, status);
-            el.studyRoomParticipants.append(item);
+            rowsToDisplay.push(item);
         });
         if (!participants.length && roomCode) {
             const empty = document.createElement('li');
             empty.className = 'study-room-empty';
             empty.textContent = t('noParticipants');
-            el.studyRoomParticipants.append(empty);
+            rowsToDisplay.push(empty);
         } else if (participants.length && onlineCount === 0) {
             const empty = document.createElement('li');
             empty.className = 'study-room-empty';
             empty.textContent = t('noOnlineParticipants');
-            el.studyRoomParticipants.append(empty);
+            rowsToDisplay.push(empty);
         }
+        const rowsSet = new Set(rowsToDisplay);
+        rowsToDisplay.forEach((row, index) => {
+            const current = el.studyRoomParticipants.children[index] || null;
+            if (current !== row) el.studyRoomParticipants.insertBefore(row, current);
+        });
+        Array.from(el.studyRoomParticipants.children).forEach(row => {
+            if (!rowsSet.has(row)) row.remove();
+        });
     }
 
     function openParticipantProfile(member) {
@@ -1245,10 +1282,11 @@
         const mutationId = ++personalTimerMutationId;
         const timestamp = firebase.firestore.FieldValue.serverTimestamp();
         const batch = db.batch();
-        batch.update(ref, { ...update, lastSeen: timestamp });
+        batch.update(ref, { ...update, displayName: safeNickname(), lastSeen: timestamp });
         if (ownMemberRef) batch.set(ownMemberRef, {
             uid: user.uid,
             displayName: safeNickname(),
+            status: update.status || personalStatus(),
             lastSeen: timestamp,
             active: true
         }, { merge: true });
