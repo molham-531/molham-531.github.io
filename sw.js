@@ -1,4 +1,4 @@
-const CACHE_NAME = 'molham-dashboard-v278';
+const CACHE_NAME = 'molham-dashboard-v279';
 
 // الأصول والملفات المطلوبة للتخزين حتى يعمل الموقع بدون إنترنت
 const ASSETS_TO_CACHE = [
@@ -8,7 +8,7 @@ const ASSETS_TO_CACHE = [
   './style.css?v=118',
   './fonts.css?v=12',
   './script.js?v=145',
-  './study-rooms.js?v=6',
+  './study-rooms.js?v=7',
   './mushaf.html',
   './mushaf.css?v=79',
   './quran-data.js?v=2',

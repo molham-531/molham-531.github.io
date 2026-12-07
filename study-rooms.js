@@ -801,22 +801,21 @@
             const previousById = new Map(latestMemberDocs.map(item => [item.id, item.data]));
             const changedDocs = snapshot.docChanges();
             participantSnapshotLoaded = true;
-            latestMemberDocs = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }));
+            latestMemberDocs = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data({ serverTimestamps: 'estimate' }) || {} }));
             const ownMember = latestMemberDocs.find(item => item.id === ownParticipantRef?.id);
             if (ownMember) applyOwnParticipantState(ownMember.data);
             const requiresFullRender = changedDocs.some(change => {
                 const previous = previousById.get(change.doc.id);
                 if (change.type !== 'modified' || !previous) return true;
-                const next = change.doc.data();
+                const next = change.doc.data({ serverTimestamps: 'estimate' }) || {};
                 return previous.uid !== next.uid || previous.displayName !== next.displayName
                     || previous.shareAchievements !== next.shareAchievements;
             });
             if (requiresFullRender) renderMembers();
             else changedDocs.forEach(change => {
-                const participant = change.doc.data();
+                const participant = change.doc.data({ serverTimestamps: 'estimate' }) || {};
                 const roomMember = latestRoomMemberDocs.find(item => item.id === change.doc.id)?.data || {};
-                const merged = { ...roomMember, ...participant, active: roomMember.active !== false };
-                if (toMillis(roomMember.lastSeen) > toMillis(participant.lastSeen)) merged.lastSeen = roomMember.lastSeen;
+                const merged = mergeRoomSession(roomMember, participant);
                 refreshParticipantStatusNode(change.doc.id, merged);
             });
             cleanupStaleRoomRecords();
@@ -831,20 +830,19 @@
             const previousById = new Map(latestRoomMemberDocs.map(item => [item.id, item.data]));
             const changedDocs = snapshot.docChanges();
             memberSnapshotLoaded = true;
-            latestRoomMemberDocs = snapshot.docs.map(doc => ({ id: doc.id, ref: doc.ref, data: doc.data() }));
+            latestRoomMemberDocs = snapshot.docs.map(doc => ({ id: doc.id, ref: doc.ref, data: doc.data({ serverTimestamps: 'estimate' }) || {} }));
             const requiresFullRender = changedDocs.some(change => {
                 const previous = previousById.get(change.doc.id);
                 if (change.type !== 'modified' || !previous) return true;
-                const next = change.doc.data();
+                const next = change.doc.data({ serverTimestamps: 'estimate' }) || {};
                 return previous.uid !== next.uid || previous.displayName !== next.displayName
-                    || previous.status !== next.status || previous.active !== next.active;
+                    || previous.active !== next.active;
             });
             if (requiresFullRender) renderMembers();
             else changedDocs.forEach(change => {
                 const participant = latestMemberDocs.find(item => item.id === change.doc.id)?.data || {};
-                const roomMember = change.doc.data();
-                const merged = { ...roomMember, ...participant, active: roomMember.active !== false };
-                if (toMillis(roomMember.lastSeen) > toMillis(participant.lastSeen)) merged.lastSeen = roomMember.lastSeen;
+                const roomMember = change.doc.data({ serverTimestamps: 'estimate' }) || {};
+                const merged = mergeRoomSession(roomMember, participant);
                 refreshParticipantStatusNode(change.doc.id, merged);
             });
             cleanupStaleRoomRecords();
@@ -979,12 +977,32 @@
         const phase = status.dataset.phase || 'idle';
         const label = phase === 'focus' ? t('focusStatus') : phase === 'break' ? t('breakStatus') : phase === 'paused' ? t('pausedStatus') : t('idleStatus');
         const endsAt = Number(status.dataset.endsAt) || 0;
+        if (['focus', 'break'].includes(phase) && !endsAt) {
+            status.textContent = label;
+            return;
+        }
         const remaining = Math.max(0, phase === 'paused'
             ? Number(status.dataset.remaining) || 0
             : (['focus', 'break'].includes(phase) && endsAt ? Math.ceil((endsAt - now) / 1000) : 0));
         status.textContent = ['focus', 'break', 'paused'].includes(phase)
             ? `${label} · ${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`
             : label;
+    }
+
+    function mergeRoomSession(roomMember = {}, participant = {}) {
+        const memberSeen = toMillis(roomMember.lastSeen);
+        const participantSeen = toMillis(participant.lastSeen);
+        const newest = participantSeen >= memberSeen ? participant : roomMember;
+        const fallback = newest === participant ? roomMember : participant;
+        const merged = { ...roomMember, ...participant };
+        merged.displayName = String(newest.displayName || '').trim()
+            || String(fallback.displayName || '').trim();
+        merged.status = newest.status || fallback.status || 'idle';
+        merged.lastSeen = participantSeen > memberSeen ? participant.lastSeen
+            : memberSeen > participantSeen ? roomMember.lastSeen
+                : participant.lastSeen ?? roomMember.lastSeen;
+        merged.active = roomMember.active !== false;
+        return merged;
     }
 
     function refreshParticipantStatusNode(sessionId, member) {
@@ -995,6 +1013,18 @@
         status.dataset.lastSeen = String(toMillis(member.lastSeen));
         status.dataset.endsAt = String(toMillis(member.personalEndsAt));
         status.dataset.remaining = String(Number(member.personalRemainingSeconds) || 0);
+        renderParticipantStatus(status);
+    }
+
+    function refreshOwnParticipantStatus() {
+        if (!ownParticipantRef) return;
+        const status = participantStatusNodes.get(ownParticipantRef.id);
+        if (!status) return;
+        status.dataset.phase = personalStatus();
+        status.dataset.active = 'true';
+        status.dataset.lastSeen = String(roomNowMs());
+        status.dataset.endsAt = String(toMillis(personalTimerEndsAt));
+        status.dataset.remaining = String(personalTimeRemaining());
         renderParticipantStatus(status);
     }
 
@@ -1029,8 +1059,7 @@
         const byUser = new Map();
         const allSessions = latestRoomMemberDocs.map(item => {
             const participant = participantById.get(item.id) || {};
-            const member = { ...item.data, ...participant, active: item.data.active !== false, shareAchievements: true };
-            if (toMillis(item.data.lastSeen) > toMillis(participant.lastSeen)) member.lastSeen = item.data.lastSeen;
+            const member = { ...mergeRoomSession(item.data, participant), shareAchievements: true };
             return { id: item.id, data: member };
         });
         const knownSessionIds = new Set(allSessions.map(item => item.id));
@@ -1234,7 +1263,7 @@
             } catch (readError) {
                 console.warn('Personal study room timer restore error:', readError);
             }
-            renderMembers();
+            refreshOwnParticipantStatus();
             renderPersonalTimer();
             setStatus(t('roomError'), true);
         });
@@ -1293,7 +1322,7 @@
             shareAchievements
         });
         renderPersonalTimer();
-        renderMembers();
+        refreshOwnParticipantStatus();
         setStatus(t(action === 'start' ? 'personalStartMessage' : action === 'pause' ? 'personalPauseMessage' : action === 'resume' ? 'personalResumeMessage' : 'personalResetMessage'));
         persistPersonalTimerUpdate(update);
     }
@@ -1321,7 +1350,7 @@
         };
         applyOwnParticipantState({ uid: user.uid, ...update, shareAchievements });
         renderPersonalTimer();
-        renderMembers();
+        refreshOwnParticipantStatus();
         window.playAlarm?.();
         setStatus(t(completedFocus ? 'personalFocusAlarm' : 'personalBreakAlarm'));
         if (completedFocus && window.MolhamStudyRoomRewards?.award(endedSessionId)) {
