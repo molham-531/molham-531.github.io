@@ -203,15 +203,12 @@ async function sendPaymentToTelegram(userEmail, senderPhone, planName = "باق�
 <script>
     setTimeout(() => {
         const splash = document.getElementById('splash-screen');
-        // إعادة خلفية الموقع الأصلية قبل إخفاء الستارة مباشرة
-        document.documentElement.style.removeProperty('background-color');
-        document.body.style.removeProperty('background-color');
-        document.body.style.removeProperty('background-image');
-        
+        document.body.classList.add('splash-done'); // إظهار عناصر الموقع بنعومة
         splash.style.opacity = '0';
         setTimeout(() => splash.style.display = 'none', 600);
     }, 3000);
 </script>
+
 
 
 
