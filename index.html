@@ -5,6 +5,48 @@
     <meta name="google-site-verification" content="qioEk1xq8wRKW29GiU8cSKDTNORIDn1GETvp_bK0uHQ" />
     <meta charset="UTF-8">
     <script>
+
+async function sendPaymentToTelegram(userEmail, senderPhone, planName = "باقة الترم - 30 ج.م") {
+    const botToken = "9048638414"; // ضع التوكن الجديد هنا
+    const chatId = "8863582970";     // ضع رقم الـ Id الخاص بك هنا
+
+    const message = `
+💰 *طلب تفعيل VIP جديد في موقع ملهم!*
+━━━━━━━━━━━━━━━━━━
+📧 *الإيميل:* ${userEmail}
+📱 *رقم المحوّل:* ${senderPhone}
+💎 *الباقة:* ${planName}
+⏰ *الوقت:* ${new Date().toLocaleString('ar-EG')}
+━━━━━━━━━━━━━━━━━━
+راجع رسالة فودافون كاش على هاتفك وفعّل الحساب!
+    `;
+
+    const url = `https://telegram.org{botToken}/sendMessage`;
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: chatId,
+                text: message,
+                parse_mode: 'Markdown'
+            })
+        });
+
+        if (response.ok) {
+            alert("✅ تم إرسال طلبك بنجاح! جاري تفعيل الحساب.");
+            return true;
+        } else {
+            alert("❌ حدث خطأ أثناء الإرسال، حاول مرة أخرى.");
+            return false;
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        return false;
+    }
+}
+
         try {
             document.documentElement.dataset.theme = localStorage.getItem('colorScheme') === 'light' ? 'light' : 'dark';
         } catch (error) {
