@@ -193,9 +193,13 @@ async function sendPaymentToTelegram(userEmail, senderPhone, planName = "باق�
 </style>
 
 <script>
-    // إخفاء الستارة بنعومة بعد انتهاء الحركة (3 ثوانٍ)
     setTimeout(() => {
         const splash = document.getElementById('splash-screen');
+        // إعادة خلفية الموقع الأصلية قبل إخفاء الستارة مباشرة
+        document.documentElement.style.removeProperty('background-color');
+        document.body.style.removeProperty('background-color');
+        document.body.style.removeProperty('background-image');
+        
         splash.style.opacity = '0';
         setTimeout(() => splash.style.display = 'none', 600);
     }, 3000);
