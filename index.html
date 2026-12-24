@@ -1,20 +1,32 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" style="background-color: #0F1628;">
 <head>
-    <meta name="theme-color" content="#0F1628">
-   <style>
-  html, body {
-    background: #0F1628 !important;
+  <meta name="theme-color" content="#0F1628">
+<style>
+  html, body { background-color: #0F1628 !important; margin: 0; }
+  #splash-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #0F1628;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999999;
+      transition: opacity 0.4s ease;
+      font-family: system-ui, -apple-system, sans-serif;
   }
-  /* إخفاء أي عنصر آخر في الصفحة غير شاشة اللوجو حتى تنتهي الحركة */
-  body > *:not(#splash-screen) {
-    opacity: 0 !important;
-    transition: opacity 0.5s ease;
-  }
-  body.splash-done > *:not(#splash-screen) {
-    opacity: 1 !important;
-  }
+  .logo-body { transform-origin: center; animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+  .logo-eye-left, .logo-eye-right { transform-origin: center 78px; transform: scaleY(0); animation: openEyes 0.4s ease-out 0.4s forwards; }
+  .logo-smile { stroke-dasharray: 80; stroke-dashoffset: 80; animation: drawSmile 0.4s ease-out 0.65s forwards; }
+  .logo-title { opacity: 0; transform: translateY(10px); animation: fadeUp 0.4s ease-out 0.8s forwards; }
+  .logo-sub { opacity: 0; transform: translateY(8px); animation: fadeUp 0.4s ease-out 1.0s forwards; }
+  @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes openEyes { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+  @keyframes drawSmile { to { stroke-dashoffset: 0; } }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 </style>
+
 
     <meta name="google-site-verification" content="zTFBE1PBvuWcR2F9TmV3Y5NEpOiBw5Ehu0gFfzFi2Y0" />
     <meta name="google-site-verification" content="qioEk1xq8wRKW29GiU8cSKDTNORIDn1GETvp_bK0uHQ" />
