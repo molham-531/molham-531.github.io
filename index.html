@@ -193,10 +193,11 @@ async function sendPaymentToTelegram(userEmail, senderPhone, planName = "باق�
         const splash = document.getElementById('splash-screen');
         if (splash) {
             splash.style.opacity = '0';
-            setTimeout(() => splash.remove(), 400);
+            setTimeout(() => splash.remove(), 600);
         }
-    }, 2200);
+    }, 4000); // 4000 تعني 4 ثوانٍ (يمكنك تغييرها لـ 5000 لو أردتها 5 ثوانٍ)
 </script>
+
 
 
 
